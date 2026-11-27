@@ -85,7 +85,7 @@
         <button class="btn" id="ovPlay">开始游戏</button>
         <button class="btn ghost" id="ovBoard">看排行榜</button>
       </div>
-      <p id="ovFoot" style="font-size:11px;color:#6b7280">成绩会上传到云端，和电脑版同一个榜 · v1.2</p>
+      <p id="ovFoot" style="font-size:11px;color:#6b7280">成绩会上传到云端，和电脑版同一个榜 · v1.2.1</p>
     </div>
   </div>
 
@@ -135,6 +135,8 @@
 </dialog>
 
 <script>
+// 版本号必须先初始化：下面 newGame() 在页面加载时就会用到它
+const BUILD_VERSION = "1.2.1";
 const SUPABASE = "https://udiyvxozxippawhxqtpf.supabase.co";
 const KEY = "sb_publishable_aOkIPws9FxMNMIvkq_F5dg_SpgHdBWj";
 const COLS = 20, ROWS = 20;
@@ -454,7 +456,6 @@ loadBests("all").then(all=>{ const b = +localStorage.getItem(BEST_KEY)||0;
   if (b > 0) { G.rankAll = all.filter(e=>e.score>b).length + 1; } }).catch(()=>{});
 
 // 自动更新：比对体积很小的 version.json，发现新版本就带版本号重载（绕过缓存）
-const BUILD_VERSION = "1.2";
 (function checkUpdate(){
   try { const t = +sessionStorage.getItem("upd_at") || 0; if (Date.now() - t < 30000) return; } catch(e){}
   fetch("version.json?t=" + Date.now(), {cache: "no-store"}).then(r => r.json()).then(v => {
