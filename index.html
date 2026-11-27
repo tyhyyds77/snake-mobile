@@ -1,0 +1,451 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover, maximum-scale=1, user-scalable=no">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="apple-mobile-web-app-title" content="贪吃蛇">
+<meta name="theme-color" content="#0b0c0f">
+<title>贪吃蛇 · 手机版</title>
+<style>
+  *{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+  html,body{margin:0;height:100%;background:#0b0c0f;color:#e8eaed;
+    font-family:-apple-system,BlinkMacSystemFont,"PingFang SC",sans-serif;
+    overscroll-behavior:none;user-select:none;-webkit-user-select:none;touch-action:manipulation}
+  #app{height:100%;display:flex;flex-direction:column;padding:calc(env(safe-area-inset-top) + 8px) 14px calc(env(safe-area-inset-bottom) + 10px)}
+  header{display:flex;align-items:center;gap:14px;flex:0 0 auto}
+  .stat{display:flex;align-items:baseline;gap:6px}
+  .stat span{font-size:12px;color:#8b919c}
+  .stat b{font-size:22px;font-weight:700;font-variant-numeric:tabular-nums}
+  .stat.best b{color:#ffb340}
+  #state{margin-left:auto;font-size:12px;font-weight:600;padding:5px 11px;border-radius:999px;background:#1a2030;color:#7aa7ff}
+  #state.run{background:#12301f;color:#4ade80}
+  #state.pause{background:#26262a;color:#9aa0a8}
+  #state.over{background:#331a1c;color:#ff6b70}
+  #boardWrap{flex:1 1 auto;display:flex;align-items:center;justify-content:center;position:relative;min-height:0}
+  canvas{background:#0f1115;border-radius:14px;box-shadow:0 0 0 1px rgba(255,255,255,.06),0 18px 40px rgba(0,0,0,.5);max-width:100%;max-height:100%}
+  #overlay{position:absolute;inset:0;display:flex;align-items:center;justify-content:center;flex-direction:column;
+    gap:10px;background:rgba(6,7,9,.82);border-radius:14px;backdrop-filter:blur(6px);text-align:center;padding:20px}
+  #overlay.hide{display:none}
+  #overlay h1{margin:0;font-size:26px;letter-spacing:1px}
+  #overlay p{margin:0;font-size:13px;color:#9aa0a8;line-height:1.6}
+  #rank{font-size:15px;font-weight:700;color:#4ade80;padding:7px 14px;border-radius:999px;background:rgba(74,222,128,.12)}
+  #rank.week{color:#ffc857;background:rgba(255,200,87,.12)}
+  .btn{border:0;border-radius:12px;padding:12px 22px;font-size:15px;font-weight:600;color:#0b0c0f;background:#4ade80;font-family:inherit}
+  .btn.ghost{background:#23262d;color:#dfe3ea}
+  .btn:active{transform:scale(.97)}
+  footer{flex:0 0 auto;padding-top:10px}
+  .pad{display:grid;grid-template-columns:repeat(3,64px);grid-template-rows:repeat(3,58px);gap:8px;justify-content:center;margin:0 auto}
+  .pad button{border:0;border-radius:14px;background:#1c1f26;color:#cfd4dc;font-size:20px;font-family:inherit;
+    display:flex;align-items:center;justify-content:center;box-shadow:inset 0 0 0 1px rgba(255,255,255,.05)}
+  .pad button:active{background:#2a2e37}
+  .pad .sp{visibility:hidden}
+  .row{display:flex;gap:8px;justify-content:center;margin-top:10px;flex-wrap:wrap}
+  .row button{border:0;border-radius:10px;padding:9px 15px;font-size:13px;background:#1a1d24;color:#b9c0cb;font-family:inherit}
+  .row button:active{background:#252932}
+  dialog{border:0;border-radius:16px;padding:0;background:#14161b;color:#e8eaed;width:min(88vw,380px);
+    box-shadow:0 30px 80px rgba(0,0,0,.7)}
+  dialog::backdrop{background:rgba(0,0,0,.6);backdrop-filter:blur(3px)}
+  .dlg{padding:18px}
+  .dlg h2{margin:0 0 12px;font-size:16px}
+  .seg{display:flex;background:#1c1f26;border-radius:11px;padding:3px;margin-bottom:12px}
+  .seg button{flex:1;border:0;background:transparent;color:#98a0ad;font-size:13px;padding:8px 0;border-radius:9px;font-family:inherit}
+  .seg button.on{background:#2b303a;color:#fff;font-weight:600}
+  .list{max-height:56vh;overflow:auto;display:flex;flex-direction:column;gap:4px}
+  .item{display:flex;align-items:center;gap:10px;padding:9px 11px;border-radius:9px;background:#181b21}
+  .item .idx{width:22px;text-align:right;font-size:13px;color:#8b919c;font-variant-numeric:tabular-nums}
+  .item .idx.top{color:#ffb340;font-weight:700}
+  .item .nm{flex:1;font-size:14px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+  .item .me{font-size:10px;font-weight:700;color:#7aa7ff;background:rgba(122,167,255,.15);border-radius:5px;padding:1px 5px}
+  .item .sc{font-size:15px;font-weight:700;font-variant-numeric:tabular-nums}
+  .tip{font-size:11px;color:#767d88;margin-top:10px;line-height:1.6}
+  input[type=text]{width:100%;border:0;border-radius:10px;padding:11px 13px;background:#1c1f26;color:#fff;font-size:15px;font-family:inherit}
+  .dlgRow{display:flex;gap:8px;justify-content:flex-end;margin-top:14px}
+  .lock{display:flex;align-items:center;gap:8px;padding:10px 12px;border-radius:10px;background:#1a1d24;
+    font-size:12px;color:#98a0ad;font-family:ui-monospace,SFMono-Regular,Menlo,monospace}
+  .lock .badge{margin-left:auto;font-size:10px;font-weight:700;color:#4ade80;background:rgba(74,222,128,.14);border-radius:999px;padding:2px 8px}
+</style>
+</head>
+<body>
+<div id="app">
+  <header>
+    <div class="stat"><span>得分</span><b id="score">0</b></div>
+    <div class="stat best"><span>最高</span><b id="best">0</b></div>
+    <div id="state">待开始</div>
+  </header>
+
+  <div id="boardWrap">
+    <canvas id="cv"></canvas>
+    <div id="overlay">
+      <h1 id="ovTitle">贪吃蛇</h1>
+      <p id="ovText">滑动屏幕或按方向键开始<br>吃到红点加分，撞墙或撞到自己结束</p>
+      <div id="rank" class="hide"></div>
+      <div style="display:flex;gap:10px;margin-top:6px">
+        <button class="btn" id="ovPlay">开始游戏</button>
+        <button class="btn ghost" id="ovBoard">看排行榜</button>
+      </div>
+      <p id="ovFoot" style="font-size:11px;color:#6b7280">成绩会上传到云端，和电脑版同一个榜</p>
+    </div>
+  </div>
+
+  <footer>
+    <div class="pad">
+      <button class="sp"></button><button data-dir="up">▲</button><button class="sp"></button>
+      <button data-dir="left">◀</button><button data-dir="pause" style="font-size:13px">暂停</button><button data-dir="right">▶</button>
+      <button class="sp"></button><button data-dir="down">▼</button><button class="sp"></button>
+    </div>
+    <div class="row">
+      <button id="btnBoard">排行榜</button>
+      <button id="btnReset">重开</button>
+      <button id="btnName">昵称</button>
+    </div>
+  </footer>
+</div>
+
+<dialog id="dlgBoard">
+  <div class="dlg">
+    <h2>排行榜</h2>
+    <div class="seg" id="seg">
+      <button data-scope="all" class="on">总榜</button>
+      <button data-scope="week">本周榜</button>
+    </div>
+    <div class="list" id="list"><div class="tip">加载中…</div></div>
+    <div class="tip" id="boardTip">同一个昵称只显示最高分</div>
+    <div class="dlgRow">
+      <button class="btn ghost" id="btnReload" style="padding:9px 16px;font-size:13px">刷新</button>
+      <button class="btn" id="btnCloseBoard" style="padding:9px 18px;font-size:13px">关闭</button>
+    </div>
+  </div>
+</dialog>
+
+<dialog id="dlgName">
+  <div class="dlg">
+    <h2>设置</h2>
+    <div style="font-size:11px;color:#8b919c;margin-bottom:6px">昵称（排行榜里显示）</div>
+    <input type="text" id="inpName" maxlength="16" placeholder="最多 16 个字">
+    <div style="font-size:11px;color:#8b919c;margin:14px 0 6px">排行榜服务器</div>
+    <div class="lock"><span>🔒</span><span>udiyvxozxippawhxqtpf…co</span><span class="badge">已内置</span></div>
+    <div class="tip">地址和密钥固定在网页里，不可修改，避免误改后成绩传不上去。</div>
+    <div class="dlgRow">
+      <button class="btn ghost" id="btnCloseName" style="padding:9px 16px;font-size:13px">关闭</button>
+      <button class="btn" id="btnSaveName" style="padding:9px 18px;font-size:13px">保存</button>
+    </div>
+  </div>
+</dialog>
+
+<script>
+const SUPABASE = "https://udiyvxozxippawhxqtpf.supabase.co";
+const KEY = "sb_publishable_aOkIPws9FxMNMIvkq_F5dg_SpgHdBWj";
+const COLS = 20, ROWS = 20;
+const NAME_KEY = "snake.name.mobile", BEST_KEY = "snake.best.mobile";
+
+const cv = document.getElementById("cv");
+const ctx = cv.getContext("2d");
+const $ = (id) => document.getElementById(id);
+let cell = 16, dpr = Math.min(window.devicePixelRatio || 1, 3);
+
+const G = {
+  snake: [{x:10,y:10},{x:9,y:10},{x:8,y:10}],
+  dir: {x:1,y:0}, nextDir: {x:1,y:0},
+  food: {x:15,y:10},
+  score: 0, best: +(localStorage.getItem(BEST_KEY) || 0),
+  started: false, paused: false, over: false,
+  timer: null, speed: 150,
+  rankAll: null, rankWeek: null, uploadState: ""
+};
+
+function name(){ return (localStorage.getItem(NAME_KEY) || "").trim() || "手机玩家"; }
+
+function sizeCanvas(){
+  const wrap = $("boardWrap");
+  const side = Math.min(wrap.clientWidth, wrap.clientHeight) - 2;
+  const css = Math.max(240, Math.floor(side / COLS) * COLS);
+  cell = css / COLS;
+  cv.style.width = css + "px"; cv.style.height = css + "px";
+  cv.width = css * dpr; cv.height = css * dpr;
+  ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+  draw();
+}
+
+function draw(){
+  const w = cv.width / dpr;
+  ctx.fillStyle = "#0f1115"; ctx.fillRect(0,0,w,w);
+  for (let y=0;y<ROWS;y++) for (let x=0;x<COLS;x++){
+    if ((x+y)%2) continue;
+    ctx.fillStyle = "rgba(255,255,255,.028)";
+    ctx.fillRect(x*cell,y*cell,cell,cell);
+  }
+  // food
+  ctx.fillStyle = "#ff5c61";
+  ctx.beginPath();
+  ctx.arc((G.food.x+.5)*cell, (G.food.y+.5)*cell, cell*0.36, 0, Math.PI*2);
+  ctx.fill();
+  // snake
+  G.snake.forEach((s,i)=>{
+    ctx.fillStyle = i===0 ? "#6bf09a" : "#33a866";
+    roundRect(s.x*cell+cell*0.09, s.y*cell+cell*0.09, cell*0.82, cell*0.82, cell*0.24);
+  });
+}
+function roundRect(x,y,w,h,r){
+  ctx.beginPath(); ctx.moveTo(x+r,y); ctx.arcTo(x+w,y,x+w,y+h,r);
+  ctx.arcTo(x+w,y+h,x,y+h,r); ctx.arcTo(x,y+h,x,y,r); ctx.arcTo(x,y,x+w,y,r); ctx.fill();
+}
+
+function setState(){
+  const el = $("state");
+  if (G.over) { el.textContent = "已结束"; el.className = "over"; }
+  else if (!G.started) { el.textContent = "待开始"; el.className = ""; }
+  else if (G.paused) { el.textContent = "已暂停"; el.className = "pause"; }
+  else { el.textContent = "游戏中"; el.className = "run"; }
+}
+
+function newGame(){
+  clearInterval(G.timer); G.timer = null;
+  Object.assign(G, {
+    snake: [{x:10,y:10},{x:9,y:10},{x:8,y:10}],
+    dir:{x:1,y:0}, nextDir:{x:1,y:0}, score:0, started:false, paused:false, over:false,
+    rankAll:null, rankWeek:null, uploadState:"", speed:150
+  });
+  placeFood();
+  $("score").textContent = "0";
+  $("rank").classList.add("hide"); $("rank").textContent = "";
+  showOverlay(true);
+  $("ovTitle").textContent = "贪吃蛇";
+  $("ovText").innerHTML = "滑动屏幕或按方向键开始<br>吃到红点加分，撞墙或撞到自己结束";
+  $("ovPlay").style.display = "";
+  $("ovBoard").style.display = "";
+  $("ovFoot").textContent = "成绩会上传到云端，和电脑版同一个榜";
+  setState(); draw();
+}
+
+function placeFood(){
+  let p;
+  do { p = {x: Math.floor(Math.random()*COLS), y: Math.floor(Math.random()*ROWS)}; }
+  while (G.snake.some(s=>s.x===p.x && s.y===p.y));
+  G.food = p;
+}
+
+function showOverlay(v){ $("overlay").classList.toggle("hide", !v); }
+
+function step(){
+  if (!G.started || G.paused || G.over) return;
+  G.dir = G.nextDir;
+  const head = {x: G.snake[0].x + G.dir.x, y: G.snake[0].y + G.dir.y};
+  const hitWall = head.x<0 || head.y<0 || head.x>=COLS || head.y>=ROWS;
+  const hitSelf = G.snake.some((s,i)=> i < G.snake.length-1 && s.x===head.x && s.y===head.y);
+  if (hitWall || hitSelf) { gameOver(); return; }
+
+  G.snake.unshift(head);
+  if (head.x===G.food.x && head.y===G.food.y){
+    G.score += 1;
+    $("score").textContent = G.score;
+    if (G.score % 5 === 0 && G.speed > 70){ G.speed -= 10; restartTimer(); }
+    placeFood();
+  } else {
+    G.snake.pop();
+  }
+  draw();
+}
+
+function restartTimer(){
+  clearInterval(G.timer);
+  G.timer = setInterval(step, G.speed);
+}
+
+function startGame(){
+  if (G.started || G.over) return;
+  G.started = true; G.paused = false;
+  showOverlay(false); setState(); restartTimer();
+}
+
+function turn(d){
+  if (!G.started){ startGame(); }
+  if (G.over) return;
+  const map = {up:{x:0,y:-1}, down:{x:0,y:1}, left:{x:-1,y:0}, right:{x:1,y:0}};
+  const n = map[d]; if (!n) return;
+  if (n.x === -G.dir.x && n.y === -G.dir.y) return;  // 不能直接反向
+  G.nextDir = n;
+}
+
+async function gameOver(){
+  G.over = true; clearInterval(G.timer); G.timer = null;
+  setState();
+  if (G.score > G.best){ G.best = G.score; localStorage.setItem(BEST_KEY, G.best); $("best").textContent = G.best; }
+  showOverlay(true);
+  $("ovTitle").textContent = "游戏结束";
+  $("ovText").innerHTML = `本局得分 <b style="color:#e8eaed">${G.score}</b>　最高 <b style="color:#ffb340">${G.best}</b>`;
+  $("ovPlay").textContent = "再来一局";
+  await submitScore(G.score);
+}
+
+function renderRanks(){
+  const el = $("rank");
+  if (G.uploadState){ el.className = "hide"; $("ovFoot").textContent = G.uploadState; return; }
+  if (!G.rankAll){ el.className = "hide"; return; }
+  el.className = "";
+  el.textContent = G.rankWeek ? `总榜第 ${G.rankAll} 名 · 本周第 ${G.rankWeek} 名` : `总榜第 ${G.rankAll} 名`;
+}
+
+// ---------- 云端 ----------
+function weekStartISO(){
+  const d = new Date();
+  const day = (d.getDay() + 6) % 7;            // 周一=0
+  const m = new Date(d.getFullYear(), d.getMonth(), d.getDate() - day, 0, 0, 0, 0);
+  return m.toISOString();
+}
+async function api(path, init){
+  const res = await fetch(SUPABASE + path, Object.assign({
+    headers: { apikey: KEY, "Content-Type": "application/json" }
+  }, init || {}));
+  return res;
+}
+
+/** 拉取成绩 -> 按昵称去重取最高 -> 降序 */
+async function loadBests(scope){
+  let path = "/rest/v1/scores?select=name,score,created_at&order=score.desc,created_at.asc&limit=1000";
+  if (scope === "week") path += "&created_at=gte." + encodeURIComponent(weekStartISO());
+  const res = await api(path, { method: "GET" });
+  if (!res.ok) throw new Error("HTTP " + res.status);
+  const rows = await res.json();
+  const best = new Map();
+  for (const r of rows){
+    const cur = best.get(r.name);
+    if (!cur || r.score > cur.score) best.set(r.name, r);
+  }
+  return [...best.values()].sort((a,b)=> b.score - a.score || (a.created_at < b.created_at ? -1 : 1));
+}
+
+async function submitScore(score){
+  const nm = name();
+  const safe = Math.min(Math.max(score, 0), 400);
+  G.uploadState = "正在上传…"; $("ovFoot").textContent = G.uploadState; $("rank").classList.add("hide");
+  try {
+    // 本周已有更高或同分则不上传，避免堆重复
+    const wq = "/rest/v1/scores?select=score&name=eq." + encodeURIComponent(nm)
+             + "&created_at=gte." + encodeURIComponent(weekStartISO()) + "&order=score.desc&limit=1";
+    const r0 = await api(wq, { method: "GET" });
+    const prev = r0.ok ? (await r0.json())[0] : null;
+
+    if (prev && prev.score >= safe){
+      G.uploadState = `已保留更高的 ${prev.score} 分`;
+      $("ovFoot").textContent = G.uploadState;
+    } else {
+      const res = await api("/rest/v1/scores", {
+        method: "POST",
+        headers: { apikey: KEY, "Content-Type": "application/json", Prefer: "return=minimal" },
+        body: JSON.stringify({ name: nm, score: safe })
+      });
+      G.uploadState = res.ok ? "" : ("上传失败（HTTP " + res.status + "）");
+      $("ovFoot").textContent = G.uploadState || "";
+    }
+    const all = await loadBests("all");
+    const wk = await loadBests("week");
+    const mine = prev && prev.score >= safe ? prev.score : safe;
+    G.rankAll = all.filter(e => e.score > mine).length + 1;
+    G.rankWeek = wk.filter(e => e.score > mine).length + 1;
+    renderRanks();
+  } catch (e){
+    G.uploadState = "网络异常，成绩没传上去";
+    $("ovFoot").textContent = G.uploadState;
+  }
+}
+
+// ---------- 排行榜 ----------
+let boardScope = "all";
+async function openBoard(){
+  $("dlgBoard").showModal();
+  await renderBoard();
+}
+async function renderBoard(){
+  const list = $("list");
+  list.innerHTML = '<div class="tip">加载中…</div>';
+  try {
+    const bests = await loadBests(boardScope);
+    if (!bests.length){ list.innerHTML = `<div class="tip">${boardScope==="all"?"还没有成绩，去开一局":"本周还没人上榜，抢个第一"}</div>`; return; }
+    list.innerHTML = bests.slice(0,20).map((e,i)=>`
+      <div class="item">
+        <div class="idx ${i<3?"top":""}">${i+1}</div>
+        <div class="nm">${escapeHTML(e.name)}${e.name===name()?'<span class="me">我</span>':''}</div>
+        <div class="sc">${e.score}</div>
+      </div>`).join("");
+  } catch(err){
+    list.innerHTML = `<div class="tip">拉取失败：${escapeHTML(err.message)}</div>`;
+  }
+}
+function escapeHTML(s){ return String(s).replace(/[&<>"']/g, c => ({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c])); }
+
+// ---------- 交互 ----------
+document.querySelectorAll(".pad button[data-dir]").forEach(b=>{
+  const act = (ev)=>{ ev.preventDefault(); const d = b.dataset.dir;
+    if (d === "pause") togglePause(); else turn(d); };
+  b.addEventListener("touchstart", act, {passive:false});
+  b.addEventListener("mousedown", act);
+});
+
+let touchStart = null;
+$("boardWrap").addEventListener("touchstart", e=>{ const t = e.touches[0]; touchStart = {x:t.clientX,y:t.clientY}; }, {passive:true});
+$("boardWrap").addEventListener("touchmove", e=>{ e.preventDefault(); }, {passive:false});
+$("boardWrap").addEventListener("touchend", e=>{
+  if (!touchStart) return;
+  const t = e.changedTouches[0];
+  const dx = t.clientX - touchStart.x, dy = t.clientY - touchStart.y;
+  touchStart = null;
+  if (Math.abs(dx) < 18 && Math.abs(dy) < 18){ if (!G.started) startGame(); return; }
+  if (Math.abs(dx) > Math.abs(dy)) turn(dx > 0 ? "right" : "left");
+  else turn(dy > 0 ? "down" : "up");
+}, {passive:true});
+
+function togglePause(){
+  if (!G.started || G.over) return;
+  G.paused = !G.paused;
+  setState();
+  if (G.paused){ showOverlay(true); $("ovTitle").textContent="已暂停"; $("ovText").textContent="点继续回到游戏"; $("ovPlay").textContent="继续"; }
+  else { showOverlay(false); }
+}
+
+$("ovPlay").onclick = ()=>{
+  if (G.over){ newGame(); startGame(); return; }
+  if (G.paused){ togglePause(); return; }
+  startGame();
+};
+$("ovBoard").onclick = openBoard;
+$("btnBoard").onclick = openBoard;
+$("btnReset").onclick = ()=>{ newGame(); };
+$("btnName").onclick = ()=>{ $("inpName").value = name(); $("dlgName").showModal(); };
+$("btnCloseBoard").onclick = ()=> $("dlgBoard").close();
+$("btnCloseName").onclick = ()=> $("dlgName").close();
+$("btnReload").onclick = renderBoard;
+$("btnSaveName").onclick = ()=>{
+  const v = $("inpName").value.trim().slice(0,16);
+  localStorage.setItem(NAME_KEY, v || "手机玩家");
+  $("dlgName").close();
+  if (boardScope) renderBoard();
+};
+document.querySelectorAll("#seg button").forEach(b=>{
+  b.onclick = ()=>{
+    document.querySelectorAll("#seg button").forEach(x=>x.classList.remove("on"));
+    b.classList.add("on"); boardScope = b.dataset.scope; renderBoard();
+  };
+});
+
+window.addEventListener("keydown", e=>{
+  const k = e.key;
+  const m = {ArrowUp:"up",ArrowDown:"down",ArrowLeft:"left",ArrowRight:"right",w:"up",s:"down",a:"left",d:"right"};
+  if (m[k]){ e.preventDefault(); turn(m[k]); }
+  else if (k === " "){ e.preventDefault(); togglePause(); }
+  else if (k === "r" || k === "R"){ e.preventDefault(); newGame(); }
+});
+
+$("best").textContent = G.best;
+newGame();
+sizeCanvas();
+window.addEventListener("resize", sizeCanvas);
+// 进页面先静默拉一次排名（如果之前玩过，结束页能直接显示名次）
+loadBests("all").then(all=>{ const b = +localStorage.getItem(BEST_KEY)||0;
+  if (b > 0) { G.rankAll = all.filter(e=>e.score>b).length + 1; } }).catch(()=>{});
+// 便于自测：在地址后加 ?autostart=1 会载入后直接开始
+if (location.search.includes("autostart=1")) setTimeout(startGame, 300);
+</script>
+</body>
+</html>
