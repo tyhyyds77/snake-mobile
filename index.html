@@ -155,7 +155,14 @@ const G = {
   rankAll: null, rankWeek: null, uploadState: ""
 };
 
-function name(){ return (localStorage.getItem(NAME_KEY) || "").trim() || "手机玩家"; }
+function name(){
+  let v = (localStorage.getItem(NAME_KEY) || "").trim();
+  if (!v){
+    v = "手机玩家" + String(Math.floor(1000 + Math.random() * 9000));
+    localStorage.setItem(NAME_KEY, v);
+  }
+  return v;
+}
 
 function sizeCanvas(){
   const wrap = $("boardWrap");
