@@ -36,14 +36,10 @@
   .btn.ghost{background:#23262d;color:#dfe3ea}
   .btn:active{transform:scale(.97)}
   footer{flex:0 0 auto;padding-top:10px}
-  .pad{display:grid;grid-template-columns:repeat(3,64px);grid-template-rows:repeat(3,58px);gap:8px;justify-content:center;margin:0 auto}
-  .pad button{border:0;border-radius:14px;background:#1c1f26;color:#cfd4dc;font-size:20px;font-family:inherit;
-    display:flex;align-items:center;justify-content:center;box-shadow:inset 0 0 0 1px rgba(255,255,255,.05)}
-  .pad button:active{background:#2a2e37}
-  .pad .sp{visibility:hidden}
-  .row{display:flex;gap:8px;justify-content:center;margin-top:10px;flex-wrap:wrap}
+  .row{display:flex;gap:8px;justify-content:center;margin-top:6px;flex-wrap:wrap}
   .row button{border:0;border-radius:10px;padding:9px 15px;font-size:13px;background:#1a1d24;color:#b9c0cb;font-family:inherit}
   .row button:active{background:#252932}
+  #ver{margin-top:10px;font-size:10px;color:#4b5563;text-align:left;line-height:14px}
   dialog{border:0;border-radius:16px;padding:0;background:#14161b;color:#e8eaed;width:min(88vw,380px);
     box-shadow:0 30px 80px rgba(0,0,0,.7)}
   dialog::backdrop{background:rgba(0,0,0,.6);backdrop-filter:blur(3px)}
@@ -85,21 +81,18 @@
         <button class="btn" id="ovPlay">开始游戏</button>
         <button class="btn ghost" id="ovBoard">看排行榜</button>
       </div>
-      <p id="ovFoot" style="font-size:11px;color:#6b7280">成绩会上传到云端，和电脑版同一个榜 · v1.2.1</p>
+      <p id="ovFoot" style="font-size:11px;color:#6b7280">成绩会上传到云端，和电脑版同一个榜</p>
     </div>
   </div>
 
   <footer>
-    <div class="pad">
-      <button class="sp"></button><button data-dir="up">▲</button><button class="sp"></button>
-      <button data-dir="left">◀</button><button data-dir="pause" style="font-size:13px">暂停</button><button data-dir="right">▶</button>
-      <button class="sp"></button><button data-dir="down">▼</button><button class="sp"></button>
-    </div>
     <div class="row">
       <button id="btnBoard">排行榜</button>
+      <button id="btnPause">暂停</button>
       <button id="btnReset">重开</button>
-      <button id="btnName">昵称</button>
+      <button id="btnName">设置</button>
     </div>
+    <div id="ver"></div>
   </footer>
 </div>
 
@@ -136,7 +129,7 @@
 
 <script>
 // 版本号必须先初始化：下面 newGame() 在页面加载时就会用到它
-const BUILD_VERSION = "1.2.1";
+const BUILD_VERSION = "1.3";
 const SUPABASE = "https://udiyvxozxippawhxqtpf.supabase.co";
 const KEY = "sb_publishable_aOkIPws9FxMNMIvkq_F5dg_SpgHdBWj";
 const COLS = 20, ROWS = 20;
@@ -221,10 +214,11 @@ function newGame(){
   $("rank").classList.add("hide"); $("rank").textContent = "";
   showOverlay(true);
   $("ovTitle").textContent = "贪吃蛇";
-  $("ovText").innerHTML = "滑动屏幕或按方向键开始<br>吃到红点加分，撞墙或撞到自己结束";
+  $("ovText").innerHTML = "滑动棋盘或按方向键开始<br>吃到红点加分，撞墙或撞到自己结束";
   $("ovPlay").style.display = "";
   $("ovBoard").style.display = "";
-  $("ovFoot").textContent = "成绩会上传到云端，和电脑版同一个榜 · v" + BUILD_VERSION;
+  $("btnPause").textContent = "暂停";
+  $("ovFoot").textContent = "成绩会上传到云端，和电脑版同一个榜";
   setState(); draw();
 }
 
@@ -386,12 +380,6 @@ async function renderBoard(){
 function escapeHTML(s){ return String(s).replace(/[&<>"']/g, c => ({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c])); }
 
 // ---------- 交互 ----------
-document.querySelectorAll(".pad button[data-dir]").forEach(b=>{
-  const act = (ev)=>{ ev.preventDefault(); const d = b.dataset.dir;
-    if (d === "pause") togglePause(); else turn(d); };
-  b.addEventListener("touchstart", act, {passive:false});
-  b.addEventListener("mousedown", act);
-});
 
 let touchStart = null;
 $("boardWrap").addEventListener("touchstart", e=>{ const t = e.touches[0]; touchStart = {x:t.clientX,y:t.clientY}; }, {passive:true});
@@ -409,6 +397,7 @@ $("boardWrap").addEventListener("touchend", e=>{
 function togglePause(){
   if (!G.started || G.over) return;
   G.paused = !G.paused;
+  $("btnPause").textContent = G.paused ? "继续" : "暂停";
   setState();
   if (G.paused){ showOverlay(true); $("ovTitle").textContent="已暂停"; $("ovText").textContent="点继续回到游戏"; $("ovPlay").textContent="继续"; }
   else { showOverlay(false); }
@@ -421,6 +410,7 @@ $("ovPlay").onclick = ()=>{
 };
 $("ovBoard").onclick = openBoard;
 $("btnBoard").onclick = openBoard;
+$("btnPause").onclick = togglePause;
 $("btnReset").onclick = ()=>{ newGame(); };
 $("btnName").onclick = ()=>{ $("inpName").value = name(); $("dlgName").showModal(); };
 $("btnCloseBoard").onclick = ()=> $("dlgBoard").close();
@@ -448,6 +438,7 @@ window.addEventListener("keydown", e=>{
 });
 
 $("best").textContent = G.best;
+$("ver").textContent = "版本号：v" + BUILD_VERSION;
 newGame();
 sizeCanvas();
 window.addEventListener("resize", sizeCanvas);
