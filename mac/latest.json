@@ -1,5 +1,5 @@
 {
-  "version": "1.1",
-  "url": "https://tyhyyds77.github.io/snake-mobile/snake-1.1.zip",
-  "notes": "新增：启动时自动检查更新；分数与网页版、iOS 版同榜。"
+  "version": "1.2",
+  "url": "https://tyhyyds77.github.io/snake-mobile/snake-1.2.zip",
+  "notes": "界面左下角显示当前版本号。"
 }
