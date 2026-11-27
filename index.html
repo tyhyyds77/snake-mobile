@@ -85,7 +85,7 @@
         <button class="btn" id="ovPlay">开始游戏</button>
         <button class="btn ghost" id="ovBoard">看排行榜</button>
       </div>
-      <p id="ovFoot" style="font-size:11px;color:#6b7280">成绩会上传到云端，和电脑版同一个榜</p>
+      <p id="ovFoot" style="font-size:11px;color:#6b7280">成绩会上传到云端，和电脑版同一个榜 · v1.2</p>
     </div>
   </div>
 
@@ -222,7 +222,7 @@ function newGame(){
   $("ovText").innerHTML = "滑动屏幕或按方向键开始<br>吃到红点加分，撞墙或撞到自己结束";
   $("ovPlay").style.display = "";
   $("ovBoard").style.display = "";
-  $("ovFoot").textContent = "成绩会上传到云端，和电脑版同一个榜";
+  $("ovFoot").textContent = "成绩会上传到云端，和电脑版同一个榜 · v" + BUILD_VERSION;
   setState(); draw();
 }
 
@@ -454,7 +454,7 @@ loadBests("all").then(all=>{ const b = +localStorage.getItem(BEST_KEY)||0;
   if (b > 0) { G.rankAll = all.filter(e=>e.score>b).length + 1; } }).catch(()=>{});
 
 // 自动更新：比对体积很小的 version.json，发现新版本就带版本号重载（绕过缓存）
-const BUILD_VERSION = "1.1";
+const BUILD_VERSION = "1.2";
 (function checkUpdate(){
   try { const t = +sessionStorage.getItem("upd_at") || 0; if (Date.now() - t < 30000) return; } catch(e){}
   fetch("version.json?t=" + Date.now(), {cache: "no-store"}).then(r => r.json()).then(v => {
