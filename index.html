@@ -40,6 +40,22 @@
   .row button{border:0;border-radius:10px;padding:9px 15px;font-size:13px;background:#1a1d24;color:#b9c0cb;font-family:inherit}
   .row button:active{background:#252932}
   #ver{margin-top:10px;font-size:10px;color:#4b5563;text-align:left;line-height:14px}
+  #who{display:flex;align-items:center;gap:5px;max-width:38%;min-width:0}
+  #whoNick{font-size:12px;font-weight:700;max-width:100%;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+  #whoTag{flex:0 0 auto;font-size:9px;font-weight:700;padding:2px 6px;border-radius:999px;background:#1a2030;color:#7aa7ff}
+  #whoTag.on{background:rgba(74,222,128,.14);color:#4ade80}
+  #dlgAuth{border:0;border-radius:18px;padding:0;background:#14161b;color:#e8eaed;width:min(90vw,400px);box-shadow:0 30px 80px rgba(0,0,0,.75)}
+  #dlgAuth::backdrop{background:rgba(0,0,0,.78);backdrop-filter:blur(5px)}
+  .auth{padding:22px}
+  .auth h1{margin:0 0 6px;font-size:22px;letter-spacing:1px;text-align:center}
+  .auth .lead{margin:0 0 18px;font-size:12px;color:#8b919c;text-align:center;line-height:1.7}
+  .auth .big{display:block;width:100%;margin-bottom:9px;padding:13px 0;border:0;border-radius:12px;font-size:15px;font-weight:600;font-family:inherit;background:#23262d;color:#dfe3ea}
+  .auth .big.main{background:#4ade80;color:#0b0c0f}
+  .auth label{display:block;font-size:11px;color:#8b919c;margin:12px 0 5px}
+  .auth .msg{min-height:16px;margin-top:10px;font-size:12px;color:#ff8a8f;line-height:1.5}
+  .auth .msg.ok{color:#4ade80}
+  .auth .back{margin-top:12px;width:100%;text-align:center;background:none;border:0;color:#8b919c;font-size:12px;font-family:inherit}
+  .auth .req{font-size:10px;color:#6b7280;margin-top:12px;line-height:1.7}
   dialog{border:0;border-radius:16px;padding:0;background:#14161b;color:#e8eaed;width:min(88vw,380px);
     box-shadow:0 30px 80px rgba(0,0,0,.7)}
   dialog::backdrop{background:rgba(0,0,0,.6);backdrop-filter:blur(3px)}
@@ -66,6 +82,7 @@
 <body>
 <div id="app">
   <header>
+    <div id="who"><b id="whoNick">游客</b><span id="whoTag" class="">游客</span></div>
     <div class="stat"><span>得分</span><b id="score">0</b></div>
     <div class="stat best"><span>最高</span><b id="best">0</b></div>
     <div id="state">待开始</div>
@@ -116,20 +133,62 @@
   <div class="dlg">
     <h2>设置</h2>
     <div style="font-size:11px;color:#8b919c;margin-bottom:6px">昵称（排行榜里显示）</div>
-    <input type="text" id="inpName" maxlength="16" placeholder="最多 16 个字">
+    <input type="text" id="inpName" maxlength="10" placeholder="最多 10 个字">
+    <div class="tip" id="sessInfo" style="margin-top:6px"></div>
     <div style="font-size:11px;color:#8b919c;margin:14px 0 6px">排行榜服务器</div>
     <div class="lock"><span>🔒</span><span>udiyvxozxippawhxqtpf…co</span><span class="badge">已内置</span></div>
     <div class="tip">地址和密钥固定在网页里，不可修改，避免误改后成绩传不上去。</div>
     <div class="dlgRow">
+      <button class="btn ghost" id="btnLogout" style="padding:9px 16px;font-size:13px;display:none">退出登录</button>
       <button class="btn ghost" id="btnCloseName" style="padding:9px 16px;font-size:13px">关闭</button>
       <button class="btn" id="btnSaveName" style="padding:9px 18px;font-size:13px">保存</button>
     </div>
   </div>
 </dialog>
 
+
+<dialog id="dlgAuth">
+  <div class="auth">
+    <div id="pHome">
+      <h1>贪吃蛇</h1>
+      <p class="lead">登录后昵称会显示在左上角，成绩绑定你的工号<br>不登录也可以先用游客身份玩</p>
+      <button class="big main" id="btnGuest">游客试玩</button>
+      <button class="big" id="btnToLogin">工号登录</button>
+      <button class="big" id="btnToReg">注册新账号</button>
+      <p class="req">注册需要工号与姓名匹配公司名单，昵称最多 10 个字符，密码 6-20 位</p>
+    </div>
+
+    <div id="pLogin" style="display:none">
+      <h1>工号登录</h1>
+      <label>工号</label>
+      <input type="text" id="lEmp" placeholder="你的工号" autocomplete="off">
+      <label>密码</label>
+      <input type="password" id="lPass" placeholder="6-20 位">
+      <div class="msg" id="loginMsg"></div>
+      <button class="big main" id="btnLogin">登录</button>
+      <button class="back" id="btnBack1">返回</button>
+    </div>
+
+    <div id="pReg" style="display:none">
+      <h1>注册账号</h1>
+      <label>游戏昵称（最多 10 个字符）</label>
+      <input type="text" id="rNick" maxlength="10" placeholder="例如 阿陶">
+      <label>工号</label>
+      <input type="text" id="rEmp" placeholder="工号要和姓名对得上" autocomplete="off">
+      <label>姓名</label>
+      <input type="text" id="rName" placeholder="名单里的姓名">
+      <label>密码</label>
+      <input type="password" id="rPass" placeholder="6-20 位">
+      <div class="msg" id="regMsg"></div>
+      <button class="big main" id="btnReg">注册并登录</button>
+      <button class="back" id="btnBack2">返回</button>
+    </div>
+  </div>
+</dialog>
+
 <script>
 // 版本号必须先初始化：下面 newGame() 在页面加载时就会用到它
-const BUILD_VERSION = "1.3";
+const BUILD_VERSION = "1.4";
 const SUPABASE = "https://udiyvxozxippawhxqtpf.supabase.co";
 const KEY = "sb_publishable_aOkIPws9FxMNMIvkq_F5dg_SpgHdBWj";
 const COLS = 20, ROWS = 20;
@@ -150,13 +209,33 @@ const G = {
   rankAll: null, rankWeek: null, uploadState: ""
 };
 
-function name(){
-  let v = (localStorage.getItem(NAME_KEY) || "").trim();
-  if (!v){
-    v = "手机玩家" + String(Math.floor(1000 + Math.random() * 9000));
-    localStorage.setItem(NAME_KEY, v);
+// ---------- 账号 ----------
+const SESS_KEY = "snake.session", GUEST_KEY = "snake.guest";
+let sess = null;
+
+function loadSess(){
+  try { const s = JSON.parse(localStorage.getItem(SESS_KEY) || "null"); return (s && s.nick) ? s : null; } catch(e){ return null; }
+}
+function saveSess(s){
+  sess = s;
+  try { if (s) localStorage.setItem(SESS_KEY, JSON.stringify(s)); else localStorage.removeItem(SESS_KEY); } catch(e){}
+  syncWho();
+}
+function guestName(){
+  let g = null;
+  try { g = localStorage.getItem(GUEST_KEY); } catch(e){}
+  if (!g){
+    g = "游客" + String(Math.floor(1000 + Math.random() * 9000));
+    try { localStorage.setItem(GUEST_KEY, g); } catch(e){}
   }
-  return v;
+  return g;
+}
+function name(){ return sess ? sess.nick : guestName(); }
+function syncWho(){
+  $("whoNick").textContent = name();
+  const tag = $("whoTag");
+  tag.textContent = sess ? "已登录" : "游客";
+  tag.className = sess ? "on" : "";
 }
 
 function sizeCanvas(){
@@ -379,6 +458,78 @@ async function renderBoard(){
 }
 function escapeHTML(s){ return String(s).replace(/[&<>"']/g, c => ({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c])); }
 
+// ---------- 登录 / 注册 ----------
+async function rpc(fn, body){
+  const res = await fetch(SUPABASE + "/rest/v1/rpc/" + fn, {
+    method: "POST",
+    headers: { apikey: KEY, "Content-Type": "application/json" },
+    body: JSON.stringify(body)
+  });
+  const txt = await res.text();
+  let data = null;
+  try { data = JSON.parse(txt); } catch(e){}
+  if (!res.ok) throw new Error((data && (data.message || data.error)) || ("HTTP " + res.status));
+  return data;
+}
+
+function toast(text){
+  const tip = document.createElement("div");
+  tip.textContent = text;
+  tip.style.cssText = "position:fixed;left:50%;bottom:22px;transform:translateX(-50%);background:#1b1f27;color:#e8eaed;padding:10px 16px;border-radius:12px;font-size:13px;z-index:120;box-shadow:0 6px 18px rgba(0,0,0,.45)";
+  document.body.appendChild(tip);
+  setTimeout(()=> tip.remove(), 2200);
+}
+
+function showPanel(id){
+  ["pHome","pLogin","pReg"].forEach(p => { $(p).style.display = (p === id ? "" : "none"); });
+}
+function openAuth(){
+  showPanel("pHome");
+  $("loginMsg").textContent = ""; $("loginMsg").className = "msg";
+  $("regMsg").textContent = ""; $("regMsg").className = "msg";
+  if (!$("dlgAuth").open) $("dlgAuth").showModal();
+}
+
+$("btnGuest").onclick = ()=>{ saveSess(null); $("dlgAuth").close(); newGame(); };
+$("btnToLogin").onclick = ()=> showPanel("pLogin");
+$("btnToReg").onclick = ()=> showPanel("pReg");
+$("btnBack1").onclick = ()=> showPanel("pHome");
+$("btnBack2").onclick = ()=> showPanel("pHome");
+
+$("btnLogin").onclick = async ()=>{
+  const emp = $("lEmp").value.trim(), pw = $("lPass").value;
+  const msg = $("loginMsg");
+  if (!emp || !pw) { msg.textContent = "工号和密码都要填"; msg.className = "msg"; return; }
+  msg.textContent = "正在登录…"; msg.className = "msg ok";
+  try {
+    const d = await rpc("snake_login", { p_emp: emp, p_pass: pw });
+    if (!d || !d.ok) { msg.textContent = (d && d.error) || "登录失败"; msg.className = "msg"; return; }
+    saveSess({ emp: d.emp_no, nick: d.nickname });
+    $("dlgAuth").close();
+    newGame();
+    toast("登录成功，欢迎 " + d.nickname);
+  } catch(e){ msg.textContent = "登录失败：" + e.message; msg.className = "msg"; }
+};
+
+$("btnReg").onclick = async ()=>{
+  const nick = $("rNick").value.trim(), emp = $("rEmp").value.trim();
+  const nm = $("rName").value.trim(), pw = $("rPass").value;
+  const msg = $("regMsg");
+  const bad = (t)=>{ msg.textContent = t; msg.className = "msg"; };
+  if (!nick || !emp || !nm || !pw) return bad("四项都要填完整");
+  if ([...nick].length > 10) return bad("游戏昵称最多 10 个字符");
+  if (pw.length < 6 || pw.length > 20) return bad("密码需 6-20 位");
+  msg.textContent = "正在注册…"; msg.className = "msg ok";
+  try {
+    const d = await rpc("snake_register", { p_emp: emp, p_name: nm, p_nick: nick, p_pass: pw });
+    if (!d || !d.ok) return bad((d && d.error) || "注册失败");
+    saveSess({ emp: d.emp_no, nick: d.nickname });
+    $("dlgAuth").close();
+    newGame();
+    toast("注册成功，已登录为 " + d.nickname);
+  } catch(e){ bad("注册失败：" + e.message); }
+};
+
 // ---------- 交互 ----------
 
 let touchStart = null;
@@ -412,15 +563,36 @@ $("ovBoard").onclick = openBoard;
 $("btnBoard").onclick = openBoard;
 $("btnPause").onclick = togglePause;
 $("btnReset").onclick = ()=>{ newGame(); };
-$("btnName").onclick = ()=>{ $("inpName").value = name(); $("dlgName").showModal(); };
+$("btnName").onclick = ()=>{
+  if (sess){
+    $("inpName").value = sess.nick; $("inpName").disabled = true;
+    $("sessInfo").textContent = "已登录 · 工号 " + sess.emp + " · 昵称由账号决定";
+    $("btnSaveName").style.display = "none";
+    $("btnLogout").style.display = "";
+  } else {
+    $("inpName").value = guestName(); $("inpName").disabled = false;
+    $("sessInfo").textContent = "游客模式 · 昵称只存在这台设备上";
+    $("btnSaveName").style.display = "";
+    $("btnLogout").style.display = "none";
+  }
+  $("dlgName").showModal();
+};
 $("btnCloseBoard").onclick = ()=> $("dlgBoard").close();
 $("btnCloseName").onclick = ()=> $("dlgName").close();
 $("btnReload").onclick = renderBoard;
 $("btnSaveName").onclick = ()=>{
-  const v = $("inpName").value.trim().slice(0,16);
-  localStorage.setItem(NAME_KEY, v || "手机玩家");
+  const v = [...($("inpName").value.trim())].slice(0,10).join("");
+  if (!v) return;
+  try { localStorage.setItem(GUEST_KEY, v); } catch(e){}
+  syncWho();
   $("dlgName").close();
-  if (boardScope) renderBoard();
+  renderBoard();
+};
+$("btnLogout").onclick = ()=>{
+  $("dlgName").close();
+  saveSess(null);
+  newGame();
+  openAuth();
 };
 document.querySelectorAll("#seg button").forEach(b=>{
   b.onclick = ()=>{
@@ -439,7 +611,10 @@ window.addEventListener("keydown", e=>{
 
 $("best").textContent = G.best;
 $("ver").textContent = "版本号：v" + BUILD_VERSION;
+sess = loadSess();
+syncWho();
 newGame();
+if (!sess) openAuth();
 sizeCanvas();
 window.addEventListener("resize", sizeCanvas);
 // 进页面先静默拉一次排名（如果之前玩过，结束页能直接显示名次）
