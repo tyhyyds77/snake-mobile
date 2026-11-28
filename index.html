@@ -39,7 +39,9 @@
   .row{display:flex;gap:8px;justify-content:center;margin-top:6px;flex-wrap:wrap}
   .row button{border:0;border-radius:10px;padding:9px 15px;font-size:13px;background:#1a1d24;color:#b9c0cb;font-family:inherit}
   .row button:active{background:#252932}
-  #ver{margin-top:10px;font-size:10px;color:#4b5563;text-align:left;line-height:14px}
+  .footline{display:flex;align-items:center;justify-content:space-between;margin-top:10px;line-height:14px}
+  #ver{font-size:10px;color:#4b5563;line-height:14px}
+  #sign{position:fixed;right:14px;bottom:10px;z-index:200;font-size:10px;color:#4b5563;line-height:14px;pointer-events:none}
   #who{display:flex;align-items:center;gap:5px;max-width:38%;min-width:0}
   #whoNick{font-size:12px;font-weight:700;max-width:100%;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
   #whoTag{flex:0 0 auto;font-size:9px;font-weight:700;padding:2px 6px;border-radius:999px;background:#1a2030;color:#7aa7ff}
@@ -109,7 +111,7 @@
       <button id="btnReset">重开</button>
       <button id="btnName">设置</button>
     </div>
-    <div id="ver"></div>
+    <div class="footline"><div id="ver"></div><div id="sign">created by kris</div></div>
   </footer>
 </div>
 
@@ -188,7 +190,7 @@
 
 <script>
 // 版本号必须先初始化：下面 newGame() 在页面加载时就会用到它
-const BUILD_VERSION = "1.4";
+const BUILD_VERSION = "1.5";
 const SUPABASE = "https://udiyvxozxippawhxqtpf.supabase.co";
 const KEY = "sb_publishable_aOkIPws9FxMNMIvkq_F5dg_SpgHdBWj";
 const COLS = 20, ROWS = 20;
