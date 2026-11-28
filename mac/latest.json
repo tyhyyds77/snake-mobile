@@ -1,1 +1,5 @@
-{"version":"1.5","url":"https://tyhyyds77.github.io/snake-mobile/snake-1.5.zip","notes":"注册时昵称查重，重复会提示换一个；右下角常驻 created by kris；app 名字跟随版本（贪吃蛇 v1.5）。"}
+{
+  "version": "1.6",
+  "url": "https://tyhyyds77.github.io/snake-mobile/snake-1.6.zip",
+  "notes": "暂停浮层里可以直接重开（在“继续”左边）；底部按钮精简为排行榜/暂停/设置。"
+}
