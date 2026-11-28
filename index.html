@@ -108,7 +108,6 @@
     <div class="row">
       <button id="btnBoard">排行榜</button>
       <button id="btnPause">暂停</button>
-      <button id="btnReset">重开</button>
       <button id="btnName">设置</button>
     </div>
     <div class="footline"><div id="ver"></div><div id="sign">created by kris</div></div>
@@ -190,7 +189,7 @@
 
 <script>
 // 版本号必须先初始化：下面 newGame() 在页面加载时就会用到它
-const BUILD_VERSION = "1.5";
+const BUILD_VERSION = "1.6";
 const SUPABASE = "https://udiyvxozxippawhxqtpf.supabase.co";
 const KEY = "sb_publishable_aOkIPws9FxMNMIvkq_F5dg_SpgHdBWj";
 const COLS = 20, ROWS = 20;
@@ -296,8 +295,9 @@ function newGame(){
   showOverlay(true);
   $("ovTitle").textContent = "贪吃蛇";
   $("ovText").innerHTML = "滑动棋盘或按方向键开始<br>吃到红点加分，撞墙或撞到自己结束";
-  $("ovPlay").style.display = "";
-  $("ovBoard").style.display = "";
+  $("ovPlay").textContent = "开始游戏"; $("ovPlay").style.display = ""; $("ovPlay").style.order = "";
+  $("ovBoard").style.display = ""; $("ovBoard").style.order = "";
+  $("ovBoard").textContent = "看排行榜";
   $("btnPause").textContent = "暂停";
   $("ovFoot").textContent = "成绩会上传到云端，和电脑版同一个榜";
   setState(); draw();
@@ -359,7 +359,8 @@ async function gameOver(){
   showOverlay(true);
   $("ovTitle").textContent = "游戏结束";
   $("ovText").innerHTML = `本局得分 <b style="color:#e8eaed">${G.score}</b>　最高 <b style="color:#ffb340">${G.best}</b>`;
-  $("ovPlay").textContent = "再来一局";
+  $("ovPlay").textContent = "再来一局"; $("ovPlay").style.order = "";
+  $("ovBoard").textContent = "看排行榜"; $("ovBoard").style.order = "";
   await submitScore(G.score);
 }
 
@@ -552,7 +553,13 @@ function togglePause(){
   G.paused = !G.paused;
   $("btnPause").textContent = G.paused ? "继续" : "暂停";
   setState();
-  if (G.paused){ showOverlay(true); $("ovTitle").textContent="已暂停"; $("ovText").textContent="点继续回到游戏"; $("ovPlay").textContent="继续"; }
+  if (G.paused){
+    showOverlay(true);
+    $("ovTitle").textContent = "已暂停";
+    $("ovText").textContent = "点继续回到游戏，或者重开一局";
+    $("ovPlay").textContent = "继续"; $("ovPlay").style.order = "1";
+    $("ovBoard").textContent = "重开"; $("ovBoard").style.order = "0";
+  }
   else { showOverlay(false); }
 }
 
@@ -561,10 +568,9 @@ $("ovPlay").onclick = ()=>{
   if (G.paused){ togglePause(); return; }
   startGame();
 };
-$("ovBoard").onclick = openBoard;
+$("ovBoard").onclick = ()=>{ if (G.paused) newGame(); else openBoard(); };
 $("btnBoard").onclick = openBoard;
 $("btnPause").onclick = togglePause;
-$("btnReset").onclick = ()=>{ newGame(); };
 $("btnName").onclick = ()=>{
   if (sess){
     $("inpName").value = sess.nick; $("inpName").disabled = true;
