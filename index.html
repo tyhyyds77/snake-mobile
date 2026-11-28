@@ -189,7 +189,7 @@
 
 <script>
 // 版本号必须先初始化：下面 newGame() 在页面加载时就会用到它
-const BUILD_VERSION = "1.6";
+const BUILD_VERSION = "1.7";
 const SUPABASE = "https://udiyvxozxippawhxqtpf.supabase.co";
 const KEY = "sb_publishable_aOkIPws9FxMNMIvkq_F5dg_SpgHdBWj";
 const COLS = 20, ROWS = 20;
@@ -299,6 +299,7 @@ function newGame(){
   $("ovBoard").style.display = ""; $("ovBoard").style.order = "";
   $("ovBoard").textContent = "看排行榜";
   $("btnPause").textContent = "暂停";
+  refreshPauseBtn();
   $("ovFoot").textContent = "成绩会上传到云端，和电脑版同一个榜";
   setState(); draw();
 }
@@ -337,10 +338,16 @@ function restartTimer(){
   G.timer = setInterval(step, G.speed);
 }
 
+function refreshPauseBtn(){
+  // 只有游戏进行中（含暂停）才需要暂停键；待开始/已结束都不显示
+  const show = G.started && !G.over;
+  $("btnPause").style.display = show ? "" : "none";
+}
+
 function startGame(){
   if (G.started || G.over) return;
   G.started = true; G.paused = false;
-  showOverlay(false); setState(); restartTimer();
+  showOverlay(false); setState(); refreshPauseBtn(); restartTimer();
 }
 
 function turn(d){
@@ -354,7 +361,7 @@ function turn(d){
 
 async function gameOver(){
   G.over = true; clearInterval(G.timer); G.timer = null;
-  setState();
+  setState(); refreshPauseBtn();
   if (G.score > G.best){ G.best = G.score; localStorage.setItem(BEST_KEY, G.best); $("best").textContent = G.best; }
   showOverlay(true);
   $("ovTitle").textContent = "游戏结束";
@@ -552,7 +559,7 @@ function togglePause(){
   if (!G.started || G.over) return;
   G.paused = !G.paused;
   $("btnPause").textContent = G.paused ? "继续" : "暂停";
-  setState();
+  setState(); refreshPauseBtn();
   if (G.paused){
     showOverlay(true);
     $("ovTitle").textContent = "已暂停";
