@@ -1,5 +1,5 @@
 {
-  "version": "1.6",
-  "url": "https://tyhyyds77.github.io/snake-mobile/snake-1.6.zip",
-  "notes": "暂停浮层里可以直接重开（在“继续”左边）；底部按钮精简为排行榜/暂停/设置。"
+  "version": "1.7",
+  "url": "https://tyhyyds77.github.io/snake-mobile/snake-1.7.zip",
+  "notes": "游戏结束后不再显示暂停键；暂停浮层左侧可直接重开。"
 }
