@@ -6,85 +6,88 @@
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
 <meta name="apple-mobile-web-app-title" content="贪吃蛇">
-<meta name="theme-color" content="#0b0c0f">
+<meta name="theme-color" content="#2a2d33">
 <title>贪吃蛇 · 手机版</title>
 <style>
   *{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
-  html,body{margin:0;height:100%;background:#0b0c0f;color:#e8eaed;
+  html,body{margin:0;height:100%;background:#2a2d33;color:#eceef1;
     font-family:-apple-system,BlinkMacSystemFont,"PingFang SC",sans-serif;
     overscroll-behavior:none;user-select:none;-webkit-user-select:none;touch-action:manipulation}
-  #app{height:100%;display:flex;flex-direction:column;padding:calc(env(safe-area-inset-top) + 8px) 14px calc(env(safe-area-inset-bottom) + 10px)}
-  header{display:flex;align-items:center;gap:14px;flex:0 0 auto}
+  #app{height:100%;display:flex;flex-direction:column;padding:calc(env(safe-area-inset-top) + 10px) 14px calc(env(safe-area-inset-bottom) + 10px)}
+  header{display:flex;align-items:center;gap:14px;flex:0 0 auto;padding:2px 2px 10px}
   .stat{display:flex;align-items:baseline;gap:6px}
-  .stat span{font-size:12px;color:#8b919c}
-  .stat b{font-size:22px;font-weight:700;font-variant-numeric:tabular-nums}
+  .stat span{font-size:12px;color:#a3a9b3}
+  .stat b{font-size:24px;font-weight:700;font-variant-numeric:tabular-nums;line-height:1.1}
   .stat.best b{color:#ffb340}
-  #state{margin-left:auto;font-size:12px;font-weight:600;padding:5px 11px;border-radius:999px;background:#1a2030;color:#7aa7ff}
-  #state.run{background:#12301f;color:#4ade80}
-  #state.pause{background:#26262a;color:#9aa0a8}
-  #state.over{background:#331a1c;color:#ff6b70}
+  #state{margin-left:auto;font-size:12px;font-weight:600;padding:5px 12px;border-radius:999px;background:#343a44;color:#b9c4d6;letter-spacing:.3px}
+  #state.run{background:#2c4a36;color:#7be3a3}
+  #state.pause{background:#3a3d44;color:#c2c7cf}
+  #state.over{background:#52343a;color:#ff8a8f}
   #boardWrap{flex:1 1 auto;display:flex;align-items:center;justify-content:center;position:relative;min-height:0}
-  canvas{background:#0f1115;border-radius:14px;box-shadow:0 0 0 1px rgba(255,255,255,.06),0 18px 40px rgba(0,0,0,.5);max-width:100%;max-height:100%}
+  canvas{background:#3a3e46;border-radius:16px;box-shadow:0 0 0 1px rgba(255,255,255,.08),0 14px 36px rgba(0,0,0,.28);max-width:100%;max-height:100%}
   #overlay{position:absolute;inset:0;display:flex;align-items:center;justify-content:center;flex-direction:column;
-    gap:10px;background:rgba(6,7,9,.82);border-radius:14px;backdrop-filter:blur(6px);text-align:center;padding:20px}
+    gap:10px;background:rgba(46,49,55,.86);border-radius:16px;backdrop-filter:blur(6px);text-align:center;padding:20px}
   #overlay.hide{display:none}
-  #overlay h1{margin:0;font-size:26px;letter-spacing:1px}
-  #overlay p{margin:0;font-size:13px;color:#9aa0a8;line-height:1.6}
-  #rank{font-size:15px;font-weight:700;color:#4ade80;padding:7px 14px;border-radius:999px;background:rgba(74,222,128,.12)}
-  #rank.week{color:#ffc857;background:rgba(255,200,87,.12)}
-  .btn{border:0;border-radius:12px;padding:12px 22px;font-size:15px;font-weight:600;color:#0b0c0f;background:#4ade80;font-family:inherit}
-  .btn.ghost{background:#23262d;color:#dfe3ea}
-  .btn:active{transform:scale(.97)}
-  footer{flex:0 0 auto;padding-top:10px}
-  .row{display:flex;gap:8px;justify-content:center;margin-top:6px;flex-wrap:wrap}
-  .row button{border:0;border-radius:10px;padding:9px 15px;font-size:13px;background:#1a1d24;color:#b9c0cb;font-family:inherit}
-  .row button:active{background:#252932}
-  .footline{display:flex;align-items:center;justify-content:space-between;margin-top:10px;line-height:14px}
-  #ver{font-size:10px;color:#4b5563;line-height:14px}
-  #sign{position:fixed;right:14px;bottom:10px;z-index:200;font-size:10px;color:#4b5563;line-height:14px;pointer-events:none}
-  #who{display:flex;align-items:center;gap:5px;max-width:38%;min-width:0}
-  #whoNick{font-size:12px;font-weight:700;max-width:100%;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
-  #whoTag{flex:0 0 auto;font-size:9px;font-weight:700;padding:2px 6px;border-radius:999px;background:#1a2030;color:#7aa7ff}
-  #whoTag.on{background:rgba(74,222,128,.14);color:#4ade80}
-  #dlgAuth{border:0;border-radius:18px;padding:0;background:#14161b;color:#e8eaed;width:min(90vw,400px);box-shadow:0 30px 80px rgba(0,0,0,.75)}
-  #dlgAuth::backdrop{background:rgba(0,0,0,.78);backdrop-filter:blur(5px)}
-  .auth{padding:22px}
-  .auth h1{margin:0 0 6px;font-size:22px;letter-spacing:1px;text-align:center}
-  .auth .lead{margin:0 0 18px;font-size:12px;color:#8b919c;text-align:center;line-height:1.7}
-  .auth .big{display:block;width:100%;margin-bottom:9px;padding:13px 0;border:0;border-radius:12px;font-size:15px;font-weight:600;font-family:inherit;background:#23262d;color:#dfe3ea}
-  .auth .big.main{background:#4ade80;color:#0b0c0f}
-  .auth label{display:block;font-size:11px;color:#8b919c;margin:12px 0 5px}
+  #overlay h1{margin:0;font-size:28px;font-weight:700;letter-spacing:1px}
+  #overlay p{margin:0;font-size:13px;color:#b4bac4;line-height:1.6}
+  #rank{font-size:14px;font-weight:700;color:#7be3a3;padding:6px 14px;border-radius:999px;background:rgba(74,222,128,.16)}
+  #rank.week{color:#ffc857;background:rgba(255,200,87,.16)}
+  .btn{border:0;border-radius:12px;padding:12px 22px;font-size:15px;font-weight:600;color:#1d2420;background:#58cf85;font-family:inherit;box-shadow:0 6px 16px rgba(0,0,0,.22)}
+  .btn.ghost{background:#484d57;color:#e6e9ee;box-shadow:none}
+  .btn:active{transform:scale(.97);filter:brightness(1.06)}
+  footer{flex:0 0 auto;padding-top:12px}
+  .row{display:flex;gap:10px;justify-content:center;margin-top:4px;flex-wrap:wrap}
+  .row button{border:0;border-radius:11px;padding:10px 18px;font-size:13px;font-weight:500;background:#434850;color:#d5d9e0;font-family:inherit;box-shadow:0 2px 6px rgba(0,0,0,.18)}
+  .row button:active{background:#505661;transform:scale(.97)}
+  .footline{display:flex;align-items:center;justify-content:space-between;margin-top:12px;line-height:14px}
+  #ver{font-size:10px;color:#7d848f;line-height:14px}
+  #sign{position:fixed;right:14px;bottom:10px;z-index:200;font-size:10px;color:#7d848f;line-height:14px;pointer-events:none}
+  #who{display:flex;align-items:center;gap:7px;max-width:40%;min-width:0;padding:5px 10px 5px 11px;border-radius:999px;background:#353941;cursor:pointer;box-shadow:0 2px 6px rgba(0,0,0,.16)}
+  #who:active{transform:scale(.97)}
+  #whoNick{font-size:12px;font-weight:700;max-width:100%;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;color:#eceef1}
+  #whoTag{flex:0 0 auto;font-size:9px;font-weight:700;padding:2px 7px;border-radius:999px;background:#343a44;color:#b9c4d6}
+  #whoTag.on{background:rgba(74,222,128,.18);color:#7be3a3}
+  #whoSw{font-size:14px;line-height:1;color:#a3a9b3;margin-left:-3px}
+  #dlgAuth{border:0;border-radius:20px;padding:0;background:#3a3e46;color:#eceef1;width:min(90vw,400px);box-shadow:0 30px 80px rgba(0,0,0,.45)}
+  #dlgAuth::backdrop{background:rgba(20,22,26,.55);backdrop-filter:blur(5px)}
+  .auth{padding:24px 22px 20px}
+  .auth h1{margin:0 0 6px;font-size:24px;font-weight:700;letter-spacing:1px;text-align:center}
+  .auth .lead{margin:0 0 20px;font-size:12px;color:#a3a9b3;text-align:center;line-height:1.7}
+  .auth .big{display:block;width:100%;margin-bottom:10px;padding:13px 0;border:0;border-radius:12px;font-size:15px;font-weight:600;font-family:inherit;background:#4a4f59;color:#e6e9ee;box-shadow:0 2px 6px rgba(0,0,0,.18)}
+  .auth .big.main{background:#58cf85;color:#1d2420;box-shadow:0 6px 16px rgba(0,0,0,.22)}
+  .auth label{display:block;font-size:11px;color:#a3a9b3;margin:12px 0 5px}
   .auth .msg{min-height:16px;margin-top:10px;font-size:12px;color:#ff8a8f;line-height:1.5}
-  .auth .msg.ok{color:#4ade80}
-  .auth .back{margin-top:12px;width:100%;text-align:center;background:none;border:0;color:#8b919c;font-size:12px;font-family:inherit}
-  .auth .req{font-size:10px;color:#6b7280;margin-top:12px;line-height:1.7}
-  dialog{border:0;border-radius:16px;padding:0;background:#14161b;color:#e8eaed;width:min(88vw,380px);
-    box-shadow:0 30px 80px rgba(0,0,0,.7)}
-  dialog::backdrop{background:rgba(0,0,0,.6);backdrop-filter:blur(3px)}
+  .auth .msg.ok{color:#7be3a3}
+  .auth .back{margin-top:12px;width:100%;text-align:center;background:none;border:0;color:#a3a9b3;font-size:12px;font-family:inherit;padding:6px 0}
+  .auth .req{font-size:10px;color:#8d949f;margin-top:12px;line-height:1.7}
+  dialog{border:0;border-radius:18px;padding:0;background:#3a3e46;color:#eceef1;width:min(88vw,380px);
+    box-shadow:0 30px 80px rgba(0,0,0,.45)}
+  dialog::backdrop{background:rgba(20,22,26,.5);backdrop-filter:blur(3px)}
   .dlg{padding:18px}
-  .dlg h2{margin:0 0 12px;font-size:16px}
-  .seg{display:flex;background:#1c1f26;border-radius:11px;padding:3px;margin-bottom:12px}
-  .seg button{flex:1;border:0;background:transparent;color:#98a0ad;font-size:13px;padding:8px 0;border-radius:9px;font-family:inherit}
-  .seg button.on{background:#2b303a;color:#fff;font-weight:600}
+  .dlg h2{margin:0 0 12px;font-size:17px;font-weight:700}
+  .seg{display:flex;background:#31353c;border-radius:11px;padding:3px;margin-bottom:12px}
+  .seg button{flex:1;border:0;background:transparent;color:#a3a9b3;font-size:13px;padding:8px 0;border-radius:9px;font-family:inherit}
+  .seg button.on{background:#4f555f;color:#fff;font-weight:600;box-shadow:0 2px 6px rgba(0,0,0,.2)}
   .list{max-height:56vh;overflow:auto;display:flex;flex-direction:column;gap:4px}
-  .item{display:flex;align-items:center;gap:10px;padding:9px 11px;border-radius:9px;background:#181b21}
-  .item .idx{width:22px;text-align:right;font-size:13px;color:#8b919c;font-variant-numeric:tabular-nums}
+  .item{display:flex;align-items:center;gap:10px;padding:10px 12px;border-radius:10px;background:#343841}
+  .item .idx{width:22px;text-align:right;font-size:13px;color:#a3a9b3;font-variant-numeric:tabular-nums}
   .item .idx.top{color:#ffb340;font-weight:700}
   .item .nm{flex:1;font-size:14px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
-  .item .me{font-size:10px;font-weight:700;color:#7aa7ff;background:rgba(122,167,255,.15);border-radius:5px;padding:1px 5px}
+  .item .me{font-size:10px;font-weight:700;color:#b9c4d6;background:rgba(185,196,214,.18);border-radius:5px;padding:1px 5px;margin-left:6px}
   .item .sc{font-size:15px;font-weight:700;font-variant-numeric:tabular-nums}
-  .tip{font-size:11px;color:#767d88;margin-top:10px;line-height:1.6}
-  input[type=text]{width:100%;border:0;border-radius:10px;padding:11px 13px;background:#1c1f26;color:#fff;font-size:15px;font-family:inherit}
-  .dlgRow{display:flex;gap:8px;justify-content:flex-end;margin-top:14px}
-  .lock{display:flex;align-items:center;gap:8px;padding:10px 12px;border-radius:10px;background:#1a1d24;
-    font-size:12px;color:#98a0ad;font-family:ui-monospace,SFMono-Regular,Menlo,monospace}
-  .lock .badge{margin-left:auto;font-size:10px;font-weight:700;color:#4ade80;background:rgba(74,222,128,.14);border-radius:999px;padding:2px 8px}
+  .tip{font-size:11px;color:#8d949f;margin-top:10px;line-height:1.6}
+  input[type=text],input[type=password]{width:100%;border:0;border-radius:10px;padding:11px 13px;background:#31353c;color:#fff;font-size:15px;font-family:inherit;outline:none}
+  input[type=text]:focus,input[type=password]:focus{box-shadow:0 0 0 2px rgba(88,207,133,.45)}
+  .dlgRow{display:flex;gap:8px;justify-content:flex-end;margin-top:16px}
+  .lock{display:flex;align-items:center;gap:8px;padding:10px 12px;border-radius:10px;background:#31353c;
+    font-size:12px;color:#a3a9b3;font-family:ui-monospace,SFMono-Regular,Menlo,monospace}
+  .lock .badge{margin-left:auto;font-size:10px;font-weight:700;color:#7be3a3;background:rgba(74,222,128,.16);border-radius:999px;padding:2px 8px}
 </style>
 </head>
 <body>
 <div id="app">
   <header>
-    <div id="who"><b id="whoNick">游客</b><span id="whoTag" class="">游客</span></div>
+    <div id="who" title="账号"><b id="whoNick">游客</b><span id="whoTag" class="">游客</span><span id="whoSw">›</span></div>
     <div class="stat"><span>得分</span><b id="score">0</b></div>
     <div class="stat best"><span>最高</span><b id="best">0</b></div>
     <div id="state">待开始</div>
@@ -136,6 +139,10 @@
     <div style="font-size:11px;color:#8b919c;margin-bottom:6px">昵称（排行榜里显示）</div>
     <input type="text" id="inpName" maxlength="10" placeholder="最多 10 个字">
     <div class="tip" id="sessInfo" style="margin-top:6px"></div>
+    <div id="acctRow" style="display:flex;gap:8px;margin-top:12px">
+      <button class="btn ghost" id="btnToLogin2" style="flex:1;padding:10px 0;font-size:13px">工号登录</button>
+      <button class="btn ghost" id="btnToReg2" style="flex:1;padding:10px 0;font-size:13px">注册新账号</button>
+    </div>
     <div style="font-size:11px;color:#8b919c;margin:14px 0 6px">排行榜服务器</div>
     <div class="lock"><span>🔒</span><span>udiyvxozxippawhxqtpf…co</span><span class="badge">已内置</span></div>
     <div class="tip">地址和密钥固定在网页里，不可修改，避免误改后成绩传不上去。</div>
@@ -189,7 +196,7 @@
 
 <script>
 // 版本号必须先初始化：下面 newGame() 在页面加载时就会用到它
-const BUILD_VERSION = "1.7";
+const BUILD_VERSION = "1.8";
 const SUPABASE = "https://udiyvxozxippawhxqtpf.supabase.co";
 const KEY = "sb_publishable_aOkIPws9FxMNMIvkq_F5dg_SpgHdBWj";
 const COLS = 20, ROWS = 20;
@@ -206,7 +213,7 @@ const G = {
   food: {x:15,y:10},
   score: 0, best: +(localStorage.getItem(BEST_KEY) || 0),
   started: false, paused: false, over: false,
-  timer: null, speed: 150,
+  timer: null, speed: 185,
   rankAll: null, rankWeek: null, uploadState: ""
 };
 
@@ -252,10 +259,10 @@ function sizeCanvas(){
 
 function draw(){
   const w = cv.width / dpr;
-  ctx.fillStyle = "#0f1115"; ctx.fillRect(0,0,w,w);
+  ctx.fillStyle = "#3a3e46"; ctx.fillRect(0,0,w,w);
   for (let y=0;y<ROWS;y++) for (let x=0;x<COLS;x++){
     if ((x+y)%2) continue;
-    ctx.fillStyle = "rgba(255,255,255,.028)";
+    ctx.fillStyle = "rgba(255,255,255,.045)";
     ctx.fillRect(x*cell,y*cell,cell,cell);
   }
   // food
@@ -265,7 +272,7 @@ function draw(){
   ctx.fill();
   // snake
   G.snake.forEach((s,i)=>{
-    ctx.fillStyle = i===0 ? "#6bf09a" : "#33a866";
+    ctx.fillStyle = i===0 ? "#7be3a3" : "#3fa86b";
     roundRect(s.x*cell+cell*0.09, s.y*cell+cell*0.09, cell*0.82, cell*0.82, cell*0.24);
   });
 }
@@ -287,7 +294,7 @@ function newGame(){
   Object.assign(G, {
     snake: [{x:10,y:10},{x:9,y:10},{x:8,y:10}],
     dir:{x:1,y:0}, nextDir:{x:1,y:0}, score:0, started:false, paused:false, over:false,
-    rankAll:null, rankWeek:null, uploadState:"", speed:150
+    rankAll:null, rankWeek:null, uploadState:"", speed:185
   });
   placeFood();
   $("score").textContent = "0";
@@ -325,7 +332,7 @@ function step(){
   if (head.x===G.food.x && head.y===G.food.y){
     G.score += 1;
     $("score").textContent = G.score;
-    if (G.score % 5 === 0 && G.speed > 70){ G.speed -= 10; restartTimer(); }
+    if (G.score % 5 === 0 && G.speed > 85){ G.speed -= 10; restartTimer(); }
     placeFood();
   } else {
     G.snake.pop();
@@ -495,12 +502,23 @@ function showPanel(id){
 }
 function openAuth(){
   showPanel("pHome");
+  // 已登录时主页顶部显示当前账号
+  const h = document.querySelector("#pHome .lead");
+  h.innerHTML = sess
+    ? `当前账号 <b style="color:#eceef1">${escapeHTML(sess.nick)}</b> · 工号 ${escapeHTML(sess.emp)}<br>可以退出后换账号，或者直接继续玩`
+    : "登录后昵称会显示在左上角，成绩绑定你的工号<br>不登录也可以先用游客身份玩";
+  $("btnGuest").textContent = sess ? "继续以当前账号玩" : "游客试玩";
   $("loginMsg").textContent = ""; $("loginMsg").className = "msg";
   $("regMsg").textContent = ""; $("regMsg").className = "msg";
   if (!$("dlgAuth").open) $("dlgAuth").showModal();
 }
 
-$("btnGuest").onclick = ()=>{ saveSess(null); $("dlgAuth").close(); newGame(); };
+$("btnGuest").onclick = ()=>{
+  // 已登录状态下这个按钮只是“关闭”，不登出
+  if (!sess) saveSess(null);
+  $("dlgAuth").close();
+  newGame();
+};
 $("btnToLogin").onclick = ()=> showPanel("pLogin");
 $("btnToReg").onclick = ()=> showPanel("pReg");
 $("btnBack1").onclick = ()=> showPanel("pHome");
@@ -515,7 +533,7 @@ $("btnLogin").onclick = async ()=>{
     const d = await rpc("snake_login", { p_emp: emp, p_pass: pw });
     if (!d || !d.ok) { msg.textContent = (d && d.error) || "登录失败"; msg.className = "msg"; return; }
     saveSess({ emp: d.emp_no, nick: d.nickname });
-    $("dlgAuth").close();
+    $("dlgAuth").close(); if ($("dlgName").open) $("dlgName").close();
     newGame();
     toast("登录成功，欢迎 " + d.nickname);
   } catch(e){ msg.textContent = "登录失败：" + e.message; msg.className = "msg"; }
@@ -534,7 +552,7 @@ $("btnReg").onclick = async ()=>{
     const d = await rpc("snake_register", { p_emp: emp, p_name: nm, p_nick: nick, p_pass: pw });
     if (!d || !d.ok) return bad((d && d.error) || "注册失败");
     saveSess({ emp: d.emp_no, nick: d.nickname });
-    $("dlgAuth").close();
+    $("dlgAuth").close(); if ($("dlgName").open) $("dlgName").close();
     newGame();
     toast("注册成功，已登录为 " + d.nickname);
   } catch(e){ bad("注册失败：" + e.message); }
@@ -590,8 +608,16 @@ $("btnName").onclick = ()=>{
     $("btnSaveName").style.display = "";
     $("btnLogout").style.display = "none";
   }
+  $("acctRow").style.display = sess ? "none" : "flex";
   $("dlgName").showModal();
 };
+$("who").onclick = ()=>{
+  if (G.started && !G.over && !G.paused) togglePause();   // 游戏中先暂停，别让人在登录时被蛇撞死
+  $("dlgName").close();
+  if (sess) openAuth(); else openAuth();
+};
+$("btnToLogin2").onclick = ()=>{ $("dlgName").close(); openAuth(); showPanel("pLogin"); };
+$("btnToReg2").onclick = ()=>{ $("dlgName").close(); openAuth(); showPanel("pReg"); };
 $("btnCloseBoard").onclick = ()=> $("dlgBoard").close();
 $("btnCloseName").onclick = ()=> $("dlgName").close();
 $("btnReload").onclick = renderBoard;
