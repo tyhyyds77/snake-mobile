@@ -10,6 +10,7 @@
 <title>贪吃蛇 · 手机版</title>
 <style>
   *{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+  button:focus{outline:none}
   html,body{margin:0;height:100%;background:#2a2d33;color:#eceef1;
     font-family:-apple-system,BlinkMacSystemFont,"PingFang SC",sans-serif;
     overscroll-behavior:none;user-select:none;-webkit-user-select:none;touch-action:manipulation}
@@ -68,7 +69,7 @@
   .seg{display:flex;background:#31353c;border-radius:11px;padding:3px;margin-bottom:12px}
   .seg button{flex:1;border:0;background:transparent;color:#a3a9b3;font-size:13px;padding:8px 0;border-radius:9px;font-family:inherit}
   .seg button.on{background:#4f555f;color:#fff;font-weight:600;box-shadow:0 2px 6px rgba(0,0,0,.2)}
-  .list{max-height:56vh;overflow:auto;display:flex;flex-direction:column;gap:4px}
+  .list{max-height:56vh;overflow:auto;display:flex;flex-direction:column;gap:4px;outline:none}
   .item{display:flex;align-items:center;gap:10px;padding:10px 12px;border-radius:10px;background:#343841}
   .item .idx{width:22px;text-align:right;font-size:13px;color:#a3a9b3;font-variant-numeric:tabular-nums}
   .item .idx.top{color:#ffb340;font-weight:700}
@@ -82,6 +83,30 @@
   .lock{display:flex;align-items:center;gap:8px;padding:10px 12px;border-radius:10px;background:#31353c;
     font-size:12px;color:#a3a9b3;font-family:ui-monospace,SFMono-Regular,Menlo,monospace}
   .lock .badge{margin-left:auto;font-size:10px;font-weight:700;color:#7be3a3;background:rgba(74,222,128,.16);border-radius:999px;padding:2px 8px}
+  .stat.beans b{color:#ffc857;font-size:20px}
+  header{gap:10px}
+  @media (max-width:400px){header{gap:8px}.stat span{font-size:11px}#who{max-width:34%}}
+  #btnName{position:relative}
+  #nameDot{position:absolute;top:5px;right:7px;width:7px;height:7px;border-radius:50%;background:#ff5c61;display:none}
+  .shopHead{display:flex;align-items:baseline;gap:8px;margin-bottom:4px}
+  .shopHead .b{font-size:22px;font-weight:700;color:#ffc857;font-variant-numeric:tabular-nums}
+  .shopHead .t{font-size:12px;color:#a3a9b3}
+  .skin{display:flex;gap:12px;align-items:center;padding:11px 12px;border-radius:12px;background:#343841;margin-bottom:8px}
+  .skin canvas{flex:0 0 auto;border-radius:10px;background:#3a3e46}
+  .skin .info{flex:1;min-width:0}
+  .skin .nm{font-size:14px;font-weight:700}
+  .skin .nm .eq{font-size:10px;font-weight:700;color:#7be3a3;background:rgba(74,222,128,.16);border-radius:5px;padding:1px 6px;margin-left:6px}
+  .skin .ds{font-size:11px;color:#8d949f;margin-top:3px;line-height:1.5}
+  .skin .act{flex:0 0 auto;border:0;border-radius:10px;padding:9px 12px;font-size:12px;font-weight:600;font-family:inherit;background:#4a4f59;color:#e6e9ee}
+  .skin .act.buy{background:#58cf85;color:#1d2420}
+  .skin .act:disabled{opacity:.55}
+  .skin .act:active{transform:scale(.96)}
+  .beanTag{font-size:10px;color:#ffc857;background:rgba(255,200,87,.14);padding:1px 6px;border-radius:5px;margin-left:6px;font-weight:700}
+  .nt{background:#343841;border-radius:12px;padding:12px 14px;margin-bottom:8px}
+  .nt h3{margin:0 0 6px;font-size:14px;font-weight:700}
+  .nt .v{font-size:10px;font-weight:700;color:#ffc857;background:rgba(255,200,87,.14);border-radius:5px;padding:1px 6px;margin-right:6px}
+  .nt .d{font-size:10px;color:#8d949f}
+  .nt ul{margin:6px 0 0;padding-left:18px;font-size:12px;color:#b4bac4;line-height:1.8}
 </style>
 </head>
 <body>
@@ -90,6 +115,7 @@
     <div id="who" title="账号"><b id="whoNick">游客</b><span id="whoTag" class="">游客</span><span id="whoSw">›</span></div>
     <div class="stat"><span>得分</span><b id="score">0</b></div>
     <div class="stat best"><span>最高</span><b id="best">0</b></div>
+    <div class="stat beans" id="beansStat" style="display:none"><span>金豆</span><b id="beans">0</b></div>
     <div id="state">待开始</div>
   </header>
 
@@ -110,8 +136,9 @@
   <footer>
     <div class="row">
       <button id="btnBoard">排行榜</button>
+      <button id="btnShop">商城</button>
       <button id="btnPause">暂停</button>
-      <button id="btnName">设置</button>
+      <button id="btnName">设置<span id="nameDot"></span></button>
     </div>
     <div class="footline"><div id="ver"></div><div id="sign">created by kris</div></div>
   </footer>
@@ -143,6 +170,9 @@
       <button class="btn ghost" id="btnToLogin2" style="flex:1;padding:10px 0;font-size:13px">工号登录</button>
       <button class="btn ghost" id="btnToReg2" style="flex:1;padding:10px 0;font-size:13px">注册新账号</button>
     </div>
+    <div style="margin-top:12px">
+      <button class="btn ghost" id="btnNotice" style="width:100%;padding:10px 0;font-size:13px">更新公告</button>
+    </div>
     <div style="font-size:11px;color:#8b919c;margin:14px 0 6px">排行榜服务器</div>
     <div class="lock"><span>🔒</span><span>udiyvxozxippawhxqtpf…co</span><span class="badge">已内置</span></div>
     <div class="tip">地址和密钥固定在网页里，不可修改，避免误改后成绩传不上去。</div>
@@ -154,6 +184,29 @@
   </div>
 </dialog>
 
+
+<dialog id="dlgShop">
+  <div class="dlg">
+    <h2>商城</h2>
+    <div class="shopHead"><span class="t">我的金豆</span><span class="b" id="shopBeans">0</span></div>
+    <div class="tip" id="shopSettle" style="margin:0 0 10px"></div>
+    <div class="list" id="skinList" style="max-height:52vh"></div>
+    <div class="tip" id="shopMe"></div>
+    <div class="dlgRow">
+      <button class="btn" id="btnCloseShop" style="padding:9px 18px;font-size:13px">关闭</button>
+    </div>
+  </div>
+</dialog>
+
+<dialog id="dlgNotice">
+  <div class="dlg">
+    <h2>更新公告</h2>
+    <div class="list" id="noticeList" style="max-height:60vh"></div>
+    <div class="dlgRow">
+      <button class="btn" id="btnCloseNotice" style="padding:9px 18px;font-size:13px">知道了</button>
+    </div>
+  </div>
+</dialog>
 
 <dialog id="dlgAuth">
   <div class="auth">
@@ -196,7 +249,7 @@
 
 <script>
 // 版本号必须先初始化：下面 newGame() 在页面加载时就会用到它
-const BUILD_VERSION = "1.8";
+const BUILD_VERSION = "1.9";
 const SUPABASE = "https://udiyvxozxippawhxqtpf.supabase.co";
 const KEY = "sb_publishable_aOkIPws9FxMNMIvkq_F5dg_SpgHdBWj";
 const COLS = 20, ROWS = 20;
@@ -209,13 +262,27 @@ let cell = 16, dpr = Math.min(window.devicePixelRatio || 1, 3);
 
 const G = {
   snake: [{x:10,y:10},{x:9,y:10},{x:8,y:10}],
+  prev: [{x:10,y:10},{x:9,y:10},{x:8,y:10}],
   dir: {x:1,y:0}, nextDir: {x:1,y:0},
   food: {x:15,y:10},
   score: 0, best: +(localStorage.getItem(BEST_KEY) || 0),
   started: false, paused: false, over: false,
-  timer: null, speed: 185,
+  timer: null, speed: 185, lastStep: 0, eatAt: -1e9,
+  particles: [], skin: "classic",
   rankAll: null, rankWeek: null, uploadState: ""
 };
+
+// ---------- 皮肤 ----------
+const SKINS = {
+  classic: {name:"经典青竹", head:"#7be3a3", body:"#3fa86b", tail:"#2e7d51", glow:"rgba(123,227,163,.45)", desc:"初始皮肤，清爽耐看"},
+  wave:    {name:"深海蓝波", head:"#8fd8ff", body:"#2f7fd6", tail:"#1d5aa8", glow:"rgba(143,216,255,.5)",  desc:"冷色渐变，游动带波纹光"},
+  lava:    {name:"落日熔岩", head:"#ffd08a", body:"#e2603f", tail:"#a83a2a", glow:"rgba(255,176,96,.55)",  desc:"暖色渐变，蛇头带余烬光晕"},
+  dragon:  {name:"鎏金神龙", head:"#ffd76a", body:"#c9962e", tail:"#8a6420", glow:"rgba(255,215,106,.6)",  desc:"龙角龙须＋鳞光，游动如波浪"}
+};
+const REWARDS = [500,410,336,276,226,185,152,125,102,84,69,56,46,38,31,26,21,17,14,12];
+let shop = null;
+function hex2rgb(h){ return [parseInt(h.slice(1,3),16), parseInt(h.slice(3,5),16), parseInt(h.slice(5,7),16)]; }
+function mix(a,b,t){ const A=hex2rgb(a), B=hex2rgb(b); return `rgb(${Math.round(A[0]+(B[0]-A[0])*t)},${Math.round(A[1]+(B[1]-A[1])*t)},${Math.round(A[2]+(B[2]-A[2])*t)})`; }
 
 // ---------- 账号 ----------
 const SESS_KEY = "snake.session", GUEST_KEY = "snake.guest";
@@ -254,32 +321,135 @@ function sizeCanvas(){
   cv.style.width = css + "px"; cv.style.height = css + "px";
   cv.width = css * dpr; cv.height = css * dpr;
   ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
-  draw();
+  draw(performance.now());
 }
 
-function draw(){
+let bgCache = null, bgKey = "";
+function draw(now){
   const w = cv.width / dpr;
-  ctx.fillStyle = "#3a3e46"; ctx.fillRect(0,0,w,w);
-  for (let y=0;y<ROWS;y++) for (let x=0;x<COLS;x++){
-    if ((x+y)%2) continue;
-    ctx.fillStyle = "rgba(255,255,255,.045)";
-    ctx.fillRect(x*cell,y*cell,cell,cell);
+  const key = w + "x" + cell;
+  if (bgKey !== key){
+    bgCache = document.createElement("canvas");
+    bgCache.width = cv.width; bgCache.height = cv.height;
+    const b = bgCache.getContext("2d");
+    b.setTransform(dpr,0,0,dpr,0,0);
+    b.fillStyle = "#3a3e46"; b.fillRect(0,0,w,w);
+    b.fillStyle = "rgba(255,255,255,.045)";
+    for (let y=0;y<ROWS;y++) for (let x=0;x<COLS;x++){
+      if ((x+y)%2) continue;
+      b.fillRect(x*cell,y*cell,cell,cell);
+    }
+    bgKey = key;
   }
-  // food
+  ctx.drawImage(bgCache, 0, 0, w, w);
+
+  // 食物（轻微呼吸）
+  const fp = 1 + Math.sin(now/300)*0.06;
   ctx.fillStyle = "#ff5c61";
   ctx.beginPath();
-  ctx.arc((G.food.x+.5)*cell, (G.food.y+.5)*cell, cell*0.36, 0, Math.PI*2);
+  ctx.arc((G.food.x+.5)*cell, (G.food.y+.5)*cell, cell*0.36*fp, 0, Math.PI*2);
   ctx.fill();
-  // snake
-  G.snake.forEach((s,i)=>{
-    ctx.fillStyle = i===0 ? "#7be3a3" : "#3fa86b";
-    roundRect(s.x*cell+cell*0.09, s.y*cell+cell*0.09, cell*0.82, cell*0.82, cell*0.24);
+
+  // 平滑插值：上一格 → 当前格
+  const t = (G.started && !G.paused && !G.over) ? Math.min(1, (now - G.lastStep)/G.speed) : 1;
+  const sk = SKINS[G.skin] || SKINS.classic;
+  const n = G.snake.length;
+  const pts = G.snake.map((s,i)=>{
+    const p = G.prev[i] || s;
+    return { x:(p.x + (s.x-p.x)*t + .5)*cell, y:(p.y + (s.y-p.y)*t + .5)*cell };
   });
+  // 神龙：垂直于游动方向的波浪偏移
+  if (G.skin === "dragon"){
+    for (let i=1;i<n;i++){
+      const dx = pts[i-1].x-pts[i].x, dy = pts[i-1].y-pts[i].y;
+      const L = Math.hypot(dx,dy) || 1;
+      const off = Math.sin(now/120 - i*0.55) * cell * 0.07;
+      pts[i].x += -dy/L*off; pts[i].y += dx/L*off;
+    }
+  }
+  // 身体：尾→头，渐变
+  for (let i=n-1;i>=1;i--){
+    const f = i/Math.max(1,n-1);
+    ctx.fillStyle = mix(sk.body, sk.tail, f);
+    const r = cell*0.41*(1 - f*0.12);
+    roundRect(pts[i].x-r, pts[i].y-r, r*2, r*2, cell*0.24);
+    if (G.skin === "dragon"){
+      ctx.strokeStyle = "rgba(255,240,190,.28)"; ctx.lineWidth = Math.max(1, cell*0.05);
+      ctx.beginPath(); ctx.arc(pts[i].x, pts[i].y, r*0.55, Math.PI*0.15, Math.PI*0.85); ctx.stroke();
+    }
+    if (G.skin === "wave"){
+      ctx.fillStyle = "rgba(255,255,255,.14)";
+      ctx.beginPath(); ctx.arc(pts[i].x - r*0.25, pts[i].y - r*0.3, r*0.3, 0, Math.PI*2); ctx.fill();
+    }
+  }
+  // 头
+  const hp = pts[0];
+  const hd = n>1 ? {x:hp.x-pts[1].x, y:hp.y-pts[1].y} : {x:G.dir.x, y:G.dir.y};
+  const hl = Math.hypot(hd.x,hd.y) || 1; hd.x/=hl; hd.y/=hl;
+  const pulse = 1 + 0.16*Math.exp(-(now-G.eatAt)/180);
+  const hr = cell*0.44*pulse;
+  if (G.skin === "lava" || G.skin === "dragon"){
+    ctx.save(); ctx.shadowColor = sk.glow; ctx.shadowBlur = cell*0.55;
+    ctx.fillStyle = sk.head; roundRect(hp.x-hr, hp.y-hr, hr*2, hr*2, cell*0.26);
+    ctx.restore();
+  } else {
+    ctx.fillStyle = sk.head; roundRect(hp.x-hr, hp.y-hr, hr*2, hr*2, cell*0.26);
+  }
+  if (G.skin === "dragon"){
+    // 龙角
+    ctx.fillStyle = "#ffe9a8";
+    const px = -hd.y, py = hd.x;
+    for (const s of [-1,1]){
+      ctx.beginPath();
+      ctx.moveTo(hp.x + px*s*hr*0.55 - hd.x*hr*0.2, hp.y + py*s*hr*0.55 - hd.y*hr*0.2);
+      ctx.lineTo(hp.x + px*s*hr*1.25 - hd.x*hr*0.75, hp.y + py*s*hr*1.25 - hd.y*hr*0.75);
+      ctx.lineTo(hp.x + px*s*hr*0.15 - hd.x*hr*0.75, hp.y + py*s*hr*0.15 - hd.y*hr*0.75);
+      ctx.closePath(); ctx.fill();
+    }
+    // 龙须
+    ctx.strokeStyle = "rgba(255,233,168,.8)"; ctx.lineWidth = Math.max(1, cell*0.06);
+    for (const s of [-1,1]){
+      ctx.beginPath();
+      ctx.moveTo(hp.x + hd.x*hr*0.7 + px*s*hr*0.5, hp.y + hd.y*hr*0.7 + py*s*hr*0.5);
+      ctx.quadraticCurveTo(hp.x + hd.x*hr*1.7 + px*s*hr*1.1, hp.y + hd.y*hr*1.7 + py*s*hr*1.1,
+                           hp.x + hd.x*hr*2.1 + px*s*hr*0.5, hp.y + hd.y*hr*2.1 + py*s*hr*0.5);
+      ctx.stroke();
+    }
+  }
+  // 眼睛
+  ctx.fillStyle = "#1d2420";
+  const ex = -hd.y, ey = hd.x;
+  for (const s of [-1,1]){
+    ctx.beginPath();
+    ctx.arc(hp.x + hd.x*hr*0.35 + ex*s*hr*0.42, hp.y + hd.y*hr*0.35 + ey*s*hr*0.42, cell*0.085, 0, Math.PI*2);
+    ctx.fill();
+  }
+  // 粒子
+  const dt = Math.min(50, now - (draw._last || now)); draw._last = now;
+  G.particles = G.particles.filter(p => (p.life -= dt) > 0);
+  for (const p of G.particles){
+    p.x += p.vx*dt/16; p.y += p.vy*dt/16; p.vy += 0.05*dt/16;
+    ctx.globalAlpha = Math.max(0, p.life/p.max);
+    ctx.fillStyle = p.color;
+    ctx.beginPath(); ctx.arc(p.x, p.y, p.r, 0, Math.PI*2); ctx.fill();
+  }
+  ctx.globalAlpha = 1;
+}
+function burst(cx, cy, color){
+  for (let i=0;i<10;i++){
+    const a = Math.random()*Math.PI*2, v = 1 + Math.random()*2.2;
+    G.particles.push({x:cx, y:cy, vx:Math.cos(a)*v, vy:Math.sin(a)*v, r:cell*0.09*(0.6+Math.random()*0.8), life:420, max:420, color});
+  }
 }
 function roundRect(x,y,w,h,r){
   ctx.beginPath(); ctx.moveTo(x+r,y); ctx.arcTo(x+w,y,x+w,y+h,r);
   ctx.arcTo(x+w,y+h,x,y+h,r); ctx.arcTo(x,y+h,x,y,r); ctx.arcTo(x,y,x+w,y,r); ctx.fill();
 }
+let lastFrame = 0;
+function tick(now){ lastFrame = now; draw(now); }
+requestAnimationFrame(function loop(now){ tick(now); requestAnimationFrame(loop); });
+// 某些 webview 不产 rAF 帧：超过 120ms 没帧就用定时器兜底驱动
+setInterval(()=>{ const n = performance.now(); if (n - lastFrame > 120) tick(n); }, 40);
 
 function setState(){
   const el = $("state");
@@ -293,8 +463,9 @@ function newGame(){
   clearInterval(G.timer); G.timer = null;
   Object.assign(G, {
     snake: [{x:10,y:10},{x:9,y:10},{x:8,y:10}],
+    prev: [{x:10,y:10},{x:9,y:10},{x:8,y:10}],
     dir:{x:1,y:0}, nextDir:{x:1,y:0}, score:0, started:false, paused:false, over:false,
-    rankAll:null, rankWeek:null, uploadState:"", speed:185
+    rankAll:null, rankWeek:null, uploadState:"", speed:185, lastStep:0, eatAt:-1e9, particles:[]
   });
   placeFood();
   $("score").textContent = "0";
@@ -308,7 +479,7 @@ function newGame(){
   $("btnPause").textContent = "暂停";
   refreshPauseBtn();
   $("ovFoot").textContent = "成绩会上传到云端，和电脑版同一个榜";
-  setState(); draw();
+  setState(); draw(performance.now());
 }
 
 function placeFood(){
@@ -322,6 +493,8 @@ function showOverlay(v){ $("overlay").classList.toggle("hide", !v); }
 
 function step(){
   if (!G.started || G.paused || G.over) return;
+  G.prev = G.snake.map(s=>({x:s.x,y:s.y}));
+  G.lastStep = performance.now();
   G.dir = G.nextDir;
   const head = {x: G.snake[0].x + G.dir.x, y: G.snake[0].y + G.dir.y};
   const hitWall = head.x<0 || head.y<0 || head.x>=COLS || head.y>=ROWS;
@@ -332,12 +505,13 @@ function step(){
   if (head.x===G.food.x && head.y===G.food.y){
     G.score += 1;
     $("score").textContent = G.score;
+    G.eatAt = performance.now();
+    burst((G.food.x+.5)*cell, (G.food.y+.5)*cell, (SKINS[G.skin]||SKINS.classic).head);
     if (G.score % 5 === 0 && G.speed > 85){ G.speed -= 10; restartTimer(); }
     placeFood();
   } else {
     G.snake.pop();
   }
-  draw();
 }
 
 function restartTimer(){
@@ -376,6 +550,7 @@ async function gameOver(){
   $("ovPlay").textContent = "再来一局"; $("ovPlay").style.order = "";
   $("ovBoard").textContent = "看排行榜"; $("ovBoard").style.order = "";
   await submitScore(G.score);
+  refreshWallet();
 }
 
 function renderRanks(){
@@ -390,7 +565,8 @@ function renderRanks(){
 function weekStartISO(){
   const d = new Date();
   const day = (d.getDay() + 6) % 7;            // 周一=0
-  const m = new Date(d.getFullYear(), d.getMonth(), d.getDate() - day, 0, 0, 0, 0);
+  const m = new Date(d.getFullYear(), d.getMonth(), d.getDate() - day, 8, 0, 0, 0);  // 周一 08:00 起算
+  if (d < m) m.setDate(m.getDate() - 7);
   return m.toISOString();
 }
 async function api(path, init){
@@ -402,17 +578,21 @@ async function api(path, init){
 
 /** 拉取成绩 -> 按昵称去重取最高 -> 降序 */
 async function loadBests(scope){
-  let path = "/rest/v1/scores?select=name,score,created_at&order=score.desc,created_at.asc&limit=1000";
+  let path = "/rest/v1/scores?select=name,score,created_at,emp&order=score.desc,created_at.asc&limit=1000";
   if (scope === "week") path += "&created_at=gte." + encodeURIComponent(weekStartISO());
   const res = await api(path, { method: "GET" });
   if (!res.ok) throw new Error("HTTP " + res.status);
   const rows = await res.json();
   const best = new Map();
+  const elig = new Map();
   for (const r of rows){
+    if (r.emp) elig.set(r.name, r.emp);
     const cur = best.get(r.name);
     if (!cur || r.score > cur.score) best.set(r.name, r);
   }
-  return [...best.values()].sort((a,b)=> b.score - a.score || (a.created_at < b.created_at ? -1 : 1));
+  const out = [...best.values()].sort((a,b)=> b.score - a.score || (a.created_at < b.created_at ? -1 : 1));
+  out.elig = elig;
+  return out;
 }
 
 async function submitScore(score){
@@ -434,7 +614,7 @@ async function submitScore(score){
       const res = await api("/rest/v1/scores", {
         method: "POST",
         headers: { apikey: KEY, "Content-Type": "application/json", Prefer: "return=minimal" },
-        body: JSON.stringify({ name: nm, score: safe })
+        body: JSON.stringify({ name: nm, score: safe, emp: sess ? sess.emp : null })
       });
       G.uploadState = res.ok ? "" : ("上传失败（HTTP " + res.status + "）");
       $("ovFoot").textContent = G.uploadState || "";
@@ -466,9 +646,12 @@ async function renderBoard(){
     list.innerHTML = bests.slice(0,20).map((e,i)=>`
       <div class="item">
         <div class="idx ${i<3?"top":""}">${i+1}</div>
-        <div class="nm">${escapeHTML(e.name)}${e.name===name()?'<span class="me">我</span>':''}</div>
+        <div class="nm">${escapeHTML(e.name)}${e.name===name()?'<span class="me">我</span>':''}${boardScope==="week"&&i<20&&bests.elig&&bests.elig.get(e.name)?`<span class="beanTag">+${REWARDS[i]}豆</span>`:''}</div>
         <div class="sc">${e.score}</div>
       </div>`).join("");
+    $("boardTip").textContent = boardScope==="week"
+      ? "周一 08:00 结算：前 20 名按名次发金豆，仅工号账号成绩计入"
+      : "同一个昵称只显示最高分";
   } catch(err){
     list.innerHTML = `<div class="tip">拉取失败：${escapeHTML(err.message)}</div>`;
   }
@@ -518,6 +701,7 @@ $("btnGuest").onclick = ()=>{
   if (!sess) saveSess(null);
   $("dlgAuth").close();
   newGame();
+  maybeAutoNotice();
 };
 $("btnToLogin").onclick = ()=> showPanel("pLogin");
 $("btnToReg").onclick = ()=> showPanel("pReg");
@@ -535,6 +719,7 @@ $("btnLogin").onclick = async ()=>{
     saveSess({ emp: d.emp_no, nick: d.nickname });
     $("dlgAuth").close(); if ($("dlgName").open) $("dlgName").close();
     newGame();
+    refreshWallet(); maybeAutoNotice();
     toast("登录成功，欢迎 " + d.nickname);
   } catch(e){ msg.textContent = "登录失败：" + e.message; msg.className = "msg"; }
 };
@@ -554,9 +739,138 @@ $("btnReg").onclick = async ()=>{
     saveSess({ emp: d.emp_no, nick: d.nickname });
     $("dlgAuth").close(); if ($("dlgName").open) $("dlgName").close();
     newGame();
+    refreshWallet(); maybeAutoNotice();
     toast("注册成功，已登录为 " + d.nickname);
   } catch(e){ bad("注册失败：" + e.message); }
 };
+
+// ---------- 金豆 / 商城 ----------
+async function refreshWallet(){
+  if (!sess){ shop = null; $("beansStat").style.display = "none"; G.skin = "classic"; return; }
+  try {
+    shop = await rpc("snake_shop_state", { p_emp: sess.emp });
+    $("beans").textContent = shop.beans;
+    $("beansStat").style.display = "";
+    G.skin = SKINS[shop.equipped] ? shop.equipped : "classic";
+  } catch(e){}
+}
+function fmtWeek(iso){ const d = new Date(iso); return `${d.getMonth()+1}/${d.getDate()}`; }
+async function openShop(){
+  if (G.started && !G.over && !G.paused) togglePause();
+  $("dlgShop").showModal();
+  $("skinList").innerHTML = '<div class="tip">加载中…</div>';
+  $("shopSettle").textContent = ""; $("shopMe").textContent = "";
+  await refreshWallet();
+  renderShop();
+}
+function renderShop(){
+  const cat = (shop && shop.catalog) || Object.keys(SKINS).map(id=>({id, name:SKINS[id].name, price: id==="classic"?0:(id==="wave"?150:id==="lava"?400:1200)}));
+  $("shopBeans").textContent = sess ? (shop ? shop.beans : 0) : "—";
+  const last = shop && shop.last;
+  let settleTxt = "每周一 08:00 结算上周榜：冠军 500 豆、第 20 名 12 豆，按名次递减；仅工号账号成绩计入。";
+  if (last && last.rewards && last.rewards.length){
+    const top = last.rewards[0];
+    settleTxt += ` 最近结算（${fmtWeek(last.week_start)} 周）：冠军 ${escapeHTML(top.nick)} +${top.beans} 豆。`;
+  }
+  $("shopSettle").textContent = settleTxt;
+  const owned = (shop && shop.owned) || [];
+  const eq = (shop && shop.equipped) || "classic";
+  $("skinList").innerHTML = cat.map(c=>{
+    const sk = SKINS[c.id] || SKINS.classic;
+    const has = c.id==="classic" || owned.includes(c.id);
+    let act;
+    if (!sess) act = c.id==="classic" ? `<button class="act" disabled>使用中</button>` : `<button class="act buy" data-buy="${c.id}">登录后购买</button>`;
+    else if (has) act = eq===c.id ? `<button class="act" disabled>使用中</button>` : `<button class="act" data-equip="${c.id}">装备</button>`;
+    else act = `<button class="act buy" data-buy="${c.id}">购买 · ${c.price} 豆</button>`;
+    return `<div class="skin">
+      <canvas width="132" height="132" style="width:66px;height:66px" data-skin="${c.id}"></canvas>
+      <div class="info"><div class="nm">${escapeHTML(c.name)}${eq===c.id&&sess?'<span class="eq">使用中</span>':''}</div>
+      <div class="ds">${escapeHTML(sk.desc)}${c.price?` · ${c.price} 豆`:" · 免费"}</div></div>${act}</div>`;
+  }).join("");
+  $("skinList").querySelectorAll("[data-buy]").forEach(b=> b.onclick = ()=> doBuy(b.dataset.buy));
+  $("skinList").querySelectorAll("[data-equip]").forEach(b=> b.onclick = ()=> doEquip(b.dataset.equip));
+  if (!sess) $("shopMe").textContent = "游客可预览皮肤；工号登录后才能购买和装备，金豆与已购皮肤全端同步。";
+  else if (shop && shop.me) $("shopMe").textContent = `你本周第 ${shop.me.rank} 名（${shop.me.score} 分），结算预计 +${REWARDS[Math.min(19, shop.me.rank-1)]} 豆。`;
+  else $("shopMe").textContent = "本周还没上榜，用工号登录玩一局就能争金豆。";
+}
+async function doBuy(id){
+  if (!sess){ $("dlgShop").close(); openAuth(); showPanel("pLogin"); return; }
+  try {
+    const d = await rpc("snake_buy_skin", { p_emp: sess.emp, p_skin: id });
+    if (!d.ok) return toast(d.error || "购买失败");
+    toast(`已购入 ${SKINS[id].name}，剩余 ${d.beans} 豆`);
+    await refreshWallet(); renderShop();
+  } catch(e){ toast("网络异常，购买没成功"); }
+}
+async function doEquip(id){
+  if (!sess){ $("dlgShop").close(); openAuth(); showPanel("pLogin"); return; }
+  try {
+    const d = await rpc("snake_equip_skin", { p_emp: sess.emp, p_skin: id });
+    if (!d.ok) return toast(d.error || "装备失败");
+    G.skin = id; toast(`已装备 ${SKINS[id].name}`);
+    await refreshWallet(); renderShop();
+  } catch(e){ toast("网络异常，装备没成功"); }
+}
+// 商城预览动画
+let lastPreview = 0;
+function previewTick(now){
+  lastPreview = now;
+  if (!$("dlgShop").open) return;
+  document.querySelectorAll("#skinList canvas[data-skin]").forEach(c=>{
+      const id = c.dataset.skin, sk = SKINS[id] || SKINS.classic;
+      const g = c.getContext("2d"), W = c.width, cellp = W/9;
+      g.fillStyle = "#3a3e46"; g.fillRect(0,0,W,W);
+      const n = 7;
+      for (let i=n-1;i>=0;i--){
+        const ph = now/160 - i*0.55;
+        const x = W*0.5 + Math.cos(ph)*W*0.26;
+        const y = W*0.5 + Math.sin(ph)*W*0.22 + (id==="dragon"?Math.sin(now/120-i*0.55)*cellp*0.12:0);
+        const f = i/(n-1);
+        g.fillStyle = i===0 ? sk.head : mix(sk.body, sk.tail, f);
+        const r = cellp*0.42*(1-f*0.12)*(i===0?1.1:1);
+        g.beginPath(); g.arc(x,y,r,0,Math.PI*2); g.fill();
+        if (i===0){
+          g.fillStyle = "#1d2420";
+          g.beginPath(); g.arc(x+r*0.3,y-r*0.3,cellp*0.09,0,Math.PI*2); g.fill();
+          g.beginPath(); g.arc(x+r*0.3,y+r*0.3,cellp*0.09,0,Math.PI*2); g.fill();
+          if (id==="dragon"){
+            g.fillStyle = "#ffe9a8";
+            g.beginPath(); g.moveTo(x-r*0.2,y-r*0.6); g.lineTo(x-r*0.9,y-r*1.5); g.lineTo(x+r*0.2,y-r*0.9); g.closePath(); g.fill();
+            g.beginPath(); g.moveTo(x-r*0.2,y+r*0.6); g.lineTo(x-r*0.9,y+r*1.5); g.lineTo(x+r*0.2,y+r*0.9); g.closePath(); g.fill();
+          }
+        }
+      }
+  });
+}
+requestAnimationFrame(function previewLoop(now){ previewTick(now); requestAnimationFrame(previewLoop); });
+setInterval(()=>{ const n = performance.now(); if (n - lastPreview > 120) previewTick(n); }, 40);
+
+// ---------- 公告 ----------
+let notices = null;
+async function loadNotices(){
+  try { const r = await fetch("notice.json?t=" + Date.now(), {cache:"no-store"}); notices = await r.json(); } catch(e){ notices = null; }
+  refreshNoticeDot();
+}
+function latestNoticeVer(){ return notices && notices.items && notices.items[0] && notices.items[0].ver; }
+function refreshNoticeDot(){
+  const v = latestNoticeVer();
+  let seen = null; try { seen = localStorage.getItem("snake.notice.seen"); } catch(e){}
+  $("nameDot").style.display = (v && seen !== v) ? "" : "none";
+}
+function openNotice(){
+  if (!notices || !notices.items){ $("noticeList").innerHTML = '<div class="tip">公告加载失败，检查网络后重试。</div>'; }
+  else $("noticeList").innerHTML = notices.items.map(it=>`
+    <div class="nt"><h3><span class="v">v${escapeHTML(it.ver)}</span>${escapeHTML(it.title)}<span class="d" style="margin-left:8px">${escapeHTML(it.date||"")}</span></h3>
+    <ul>${(it.lines||[]).map(l=>`<li>${escapeHTML(l)}</li>`).join("")}</ul></div>`).join("");
+  try { if (latestNoticeVer()) localStorage.setItem("snake.notice.seen", latestNoticeVer()); } catch(e){}
+  refreshNoticeDot();
+  if (!$("dlgNotice").open) $("dlgNotice").showModal();
+}
+function maybeAutoNotice(){
+  const v = latestNoticeVer(); if (!v) return;
+  let seen = null; try { seen = localStorage.getItem("snake.notice.seen"); } catch(e){}
+  if (seen !== v && !$("dlgAuth").open) setTimeout(openNotice, 700);
+}
 
 // ---------- 交互 ----------
 
@@ -633,8 +947,13 @@ $("btnLogout").onclick = ()=>{
   $("dlgName").close();
   saveSess(null);
   newGame();
+  refreshWallet();
   openAuth();
 };
+$("btnShop").onclick = openShop;
+$("btnCloseShop").onclick = ()=> $("dlgShop").close();
+$("btnNotice").onclick = ()=>{ $("dlgName").close(); openNotice(); };
+$("btnCloseNotice").onclick = ()=> $("dlgNotice").close();
 document.querySelectorAll("#seg button").forEach(b=>{
   b.onclick = ()=>{
     document.querySelectorAll("#seg button").forEach(x=>x.classList.remove("on"));
@@ -645,7 +964,7 @@ document.querySelectorAll("#seg button").forEach(b=>{
 window.addEventListener("keydown", e=>{
   // 输入框 / 弹窗打开时不吃游戏按键，否则打字会被当成方向/重开
   const tag = (e.target && e.target.tagName) || "";
-  if (tag === "INPUT" || tag === "TEXTAREA" || $("dlgAuth").open || $("dlgName").open) return;
+  if (tag === "INPUT" || tag === "TEXTAREA" || $("dlgAuth").open || $("dlgName").open || $("dlgShop").open || $("dlgNotice").open || $("dlgBoard").open) return;
   const k = e.key;
   const m = {ArrowUp:"up",ArrowDown:"down",ArrowLeft:"left",ArrowRight:"right",w:"up",s:"down",a:"left",d:"right"};
   if (m[k]){ e.preventDefault(); turn(m[k]); }
@@ -659,6 +978,8 @@ sess = loadSess();
 syncWho();
 newGame();
 if (!sess) openAuth();
+refreshWallet();
+loadNotices().then(()=>{ if (sess) maybeAutoNotice(); });
 sizeCanvas();
 window.addEventListener("resize", sizeCanvas);
 // 进页面先静默拉一次排名（如果之前玩过，结束页能直接显示名次）
