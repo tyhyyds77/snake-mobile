@@ -1,0 +1,18 @@
+name: weekly-settle
+
+# 每周一 00:00 UTC = 北京时间周一 08:00，触发云端周结算（发金豆）
+on:
+  schedule:
+    - cron: "0 0 * * 1"
+  workflow_dispatch:
+
+jobs:
+  settle:
+    runs-on: ubuntu-latest
+    steps:
+      - name: trigger settlement
+        run: |
+          curl -sS -m 60 -X POST "https://udiyvxozxippawhxqtpf.supabase.co/rest/v1/rpc/snake_shop_state" \
+            -H "apikey: sb_publishable_aOkIPws9FxMNMIvkq_F5dg_SpgHdBWj" \
+            -H "Content-Type: application/json" \
+            -d '{}' | head -c 300
