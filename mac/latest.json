@@ -1,5 +1,5 @@
 {
-  "version": "1.7",
-  "url": "https://tyhyyds77.github.io/snake-mobile/snake-1.7.zip",
-  "notes": "游戏结束后不再显示暂停键；暂停浮层左侧可直接重开。"
+  "version": "1.8",
+  "url": "https://tyhyyds77.github.io/snake-mobile/snake-1.8.zip",
+  "notes": "初始速度放慢；背景改为灰色调；游客也能随时登录/注册（点左上角昵称或设置）。"
 }
