@@ -249,7 +249,7 @@
 
 <script>
 // 版本号必须先初始化：下面 newGame() 在页面加载时就会用到它
-const BUILD_VERSION = "1.9";
+const BUILD_VERSION = "1.9.1";
 const SUPABASE = "https://udiyvxozxippawhxqtpf.supabase.co";
 const KEY = "sb_publishable_aOkIPws9FxMNMIvkq_F5dg_SpgHdBWj";
 const COLS = 20, ROWS = 20;
@@ -263,7 +263,7 @@ let cell = 16, dpr = Math.min(window.devicePixelRatio || 1, 3);
 const G = {
   snake: [{x:10,y:10},{x:9,y:10},{x:8,y:10}],
   prev: [{x:10,y:10},{x:9,y:10},{x:8,y:10}],
-  dir: {x:1,y:0}, nextDir: {x:1,y:0},
+  dir: {x:1,y:0}, dirQueue: [],
   food: {x:15,y:10},
   score: 0, best: +(localStorage.getItem(BEST_KEY) || 0),
   started: false, paused: false, over: false,
@@ -295,6 +295,8 @@ function saveSess(s){
   sess = s;
   try { if (s) localStorage.setItem(SESS_KEY, JSON.stringify(s)); else localStorage.removeItem(SESS_KEY); } catch(e){}
   syncWho();
+  // 任何入口登录/落游客后，启动时那个登录窗统一关掉
+  if ($("dlgAuth").open) $("dlgAuth").close();
 }
 function guestName(){
   let g = null;
@@ -464,7 +466,7 @@ function newGame(){
   Object.assign(G, {
     snake: [{x:10,y:10},{x:9,y:10},{x:8,y:10}],
     prev: [{x:10,y:10},{x:9,y:10},{x:8,y:10}],
-    dir:{x:1,y:0}, nextDir:{x:1,y:0}, score:0, started:false, paused:false, over:false,
+    dir:{x:1,y:0}, dirQueue:[], score:0, started:false, paused:false, over:false,
     rankAll:null, rankWeek:null, uploadState:"", speed:185, lastStep:0, eatAt:-1e9, particles:[]
   });
   placeFood();
@@ -495,7 +497,7 @@ function step(){
   if (!G.started || G.paused || G.over) return;
   G.prev = G.snake.map(s=>({x:s.x,y:s.y}));
   G.lastStep = performance.now();
-  G.dir = G.nextDir;
+  if (G.dirQueue.length) G.dir = G.dirQueue.shift();
   const head = {x: G.snake[0].x + G.dir.x, y: G.snake[0].y + G.dir.y};
   const hitWall = head.x<0 || head.y<0 || head.x>=COLS || head.y>=ROWS;
   const hitSelf = G.snake.some((s,i)=> i < G.snake.length-1 && s.x===head.x && s.y===head.y);
@@ -536,8 +538,11 @@ function turn(d){
   if (G.over) return;
   const map = {up:{x:0,y:-1}, down:{x:0,y:1}, left:{x:-1,y:0}, right:{x:1,y:0}};
   const n = map[d]; if (!n) return;
-  if (n.x === -G.dir.x && n.y === -G.dir.y) return;  // 不能直接反向
-  G.nextDir = n;
+  // 以队列里最后一个待执行方向为基准校验，同一帧内连按也不会 180° 掉头
+  const base = G.dirQueue.length ? G.dirQueue[G.dirQueue.length-1] : G.dir;
+  if (n.x === -base.x && n.y === -base.y) return;
+  if (n.x === base.x && n.y === base.y) return;
+  if (G.dirQueue.length < 2) G.dirQueue.push(n);
 }
 
 async function gameOver(){
